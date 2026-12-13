@@ -1,0 +1,1543 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2636">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maxsel Nube">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/icono-192.png">
+<title>Maxsel POS Nube</title>
+<style>
+:root{
+  --side:#1b2636; --side-2:#243246; --side-ink:#c3cddb; --side-hi:#fff;
+  --pri:#1a9ad6; --pri-2:#1287c0; --pri-soft:#e3f3fb;
+  --bg:#eef2f6; --card:#fff; --ink:#1f2937; --muted:#6b7280; --line:#e4e8ee; --head:#f6f8fb;
+  --ok:#16a34a; --ok-soft:#dcfce7; --ok-ink:#15803d; --bad:#dc2626; --bad-soft:#fee2e2; --warn:#d97706; --warn-soft:#fef3c7;
+  --blue:#2563eb; --gray-b:#64748b; --bar1:#3b82f6; --bar2:#bfdbfe; --gan:#10b981; --brand:#e07a3c;
+  --r:10px; --sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.06);
+}
+[data-theme=dark]{
+  --side:#0f1722; --side-2:#1a2433; --bg:#111827; --card:#1a2230; --ink:#e5e7eb; --muted:#9ca3af; --line:#2a3445; --head:#1f2938;
+  --pri-soft:#12354a; --ok-soft:#123524; --ok-ink:#4ade80; --bad-soft:#3b1515; --warn-soft:#3a2a0a; --bar2:#1e3a8a; --sh:none;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--pri);text-decoration:none}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.hidden{display:none!important}
+
+/* ---------- layout ---------- */
+#side{position:fixed;inset:0 auto 0 0;width:240px;background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;z-index:40;transition:transform .2s ease}
+#side .brand{display:flex;align-items:center;gap:10px;padding:16px 18px 10px;color:#fff}
+#side .brand img{width:44px;height:44px;border-radius:8px;flex:0 0 auto}
+#side .brand b{display:block;font-size:17px;font-weight:800;letter-spacing:.04em;line-height:1.1}
+#side .brand small{display:block;color:var(--brand);font-size:10.5px;font-weight:700;letter-spacing:.08em;margin-top:2px}
+.th{width:44px;height:44px;border-radius:8px;background:var(--head);border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);overflow:hidden;flex:0 0 auto}
+.th img{width:100%;height:100%;object-fit:cover}
+.th.sm{width:36px;height:36px}.th.lg{width:56px;height:56px}
+.foto{border:2px dashed var(--line);border-radius:10px;min-height:190px;display:grid;place-items:center;text-align:center;color:var(--muted);padding:12px;position:relative;cursor:pointer;background:var(--head)}
+.foto.drag{border-color:var(--pri);background:var(--pri-soft)}
+.foto img{max-width:100%;max-height:220px;border-radius:8px;display:block;margin:0 auto}
+#side .who{display:flex;align-items:center;gap:8px;padding:8px 18px 12px;color:#e2e8f0;font-weight:600}
+#side nav{flex:1;overflow-y:auto;padding:4px 8px 12px}
+.mi{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--side-ink);cursor:pointer;text-align:left}
+.mi:hover{background:var(--side-2);color:#fff}
+.mi.act{color:#fff;background:var(--side-2)}
+.mi .chev{margin-left:auto;transition:transform .15s}
+.grp.open>.mi .chev{transform:rotate(90deg)}
+.sub{display:none;padding:2px 0 4px 38px}
+.grp.open .sub{display:block}
+.sub a{display:block;padding:7px 8px;border-radius:6px;color:var(--side-ink);font-size:13px}
+.sub a:hover,.sub a.act{color:#fff;background:var(--side-2)}
+.promo{margin:10px 14px 16px;background:#e6f4fb;color:#24445c;border-radius:10px;padding:12px;font-size:12px;text-align:center}
+.promo b{display:block;color:var(--pri-2);font-size:13px;margin-bottom:4px}
+#wrap{margin-left:240px;min-height:100%;display:flex;flex-direction:column}
+#top{position:sticky;top:0;z-index:30;height:56px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 16px;padding-top:env(safe-area-inset-top)}
+.ib{width:40px;height:40px;border:0;border-radius:8px;background:none;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.ib:hover{background:var(--head)}
+.pill{padding:8px 12px;border-radius:8px;background:var(--head);font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+#page{padding:16px;max-width:1500px;width:100%}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;display:none}
+@media (max-width:1023px){
+  #side{transform:translateX(-100%)} body.menu #side{transform:none} body.menu #scrim{display:block}
+  #wrap{margin-left:0}
+}
+@media (min-width:1024px){ body.collapsed #side{transform:translateX(-100%)} body.collapsed #wrap{margin-left:0} }
+
+/* ---------- components ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.pad{padding:16px}
+.ph{display:flex;align-items:flex-start;gap:12px;padding:16px;margin-bottom:16px;flex-wrap:wrap}
+.ph .ico{color:var(--pri);margin-top:2px}.ph .ico svg{width:28px;height:28px}
+.ph h1{font-size:16px;margin:0}
+.ph .sub2{color:var(--muted);font-size:12px}
+.ph .crumb{font-size:12px;color:var(--muted);margin-top:6px}.ph .crumb a{color:var(--pri)}
+.ph .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap}
+.btn:hover{background:var(--head)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.pri:hover{background:var(--pri-2)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.danger{color:var(--bad);border-color:#f5c2c2}
+.btn.ghost-pri{color:var(--pri);border-color:#a8d8ef}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.btn.lg{min-height:46px;font-size:15px;padding:0 20px}
+.bdg{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.bdg.green{background:var(--ok);color:#fff}.bdg.blue{background:var(--blue);color:#fff}.bdg.sky{background:var(--pri);color:#fff}.bdg.gray{background:var(--gray-b);color:#fff}
+.bdg.soft-ok{background:var(--ok-soft);color:var(--ok-ink)}.bdg.soft-bad{background:var(--bad-soft);color:var(--bad)}.bdg.soft-warn{background:var(--warn-soft);color:var(--warn)}
+.bdg.soft{background:var(--head);color:var(--muted);border:1px solid var(--line)}
+label.f{display:block;font-size:12px;font-weight:600;margin:0 0 5px}
+.in{width:100%;min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px}
+textarea.in{padding:8px 10px;min-height:70px;resize:vertical}
+.in:focus,.btn:focus-visible,.mi:focus-visible{outline:2px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:1px}
+.in[readonly]{background:var(--head)}
+.hint{font-size:11px;color:var(--muted);margin-top:4px}
+.g{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:700px){.g2,.g3,.g4{grid-template-columns:1fr 1fr}.g3>.full-sm,.g2>.full-sm{grid-column:1/-1}}
+.row-in{display:flex}.row-in .in{border-radius:8px 0 0 8px}.row-in .btn{border-radius:0 8px 8px 0;border-left:0;min-height:38px}
+.tw{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;min-width:640px}
+.t th{background:var(--head);color:var(--muted);font-weight:600;font-size:12px;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.t tr:last-child td{border-bottom:0}
+.t tr.clk{cursor:pointer}.t tr.clk:hover td{background:var(--head)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t th.num{text-align:right}
+.lnk{color:var(--pri);font-weight:600}
+.empty{padding:36px 12px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.tf{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.filters{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}
+.filters>div{min-width:150px;flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:32px;padding:0 12px;border-radius:7px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:12px;font-weight:600}
+.chip.on{background:var(--pri);color:#fff;border-color:var(--pri)}
+.chip.on.red{background:var(--bad);border-color:var(--bad)}
+.spin{width:28px;height:28px;border:3px solid var(--pri-soft);border-top-color:var(--pri);border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* dashboard */
+.kp{display:flex;align-items:center;gap:20px;padding:18px;margin-bottom:16px;flex-wrap:wrap}
+.kp .hd{display:flex;align-items:center;gap:12px;margin-right:auto;min-width:200px}
+.kp .hd svg{width:36px;height:36px;color:var(--muted)}
+.kp .hd h2{margin:0;font-size:20px;color:var(--pri)}
+.kp .k{display:flex;align-items:center;gap:10px;min-width:118px}
+.kp .k svg{color:var(--muted);width:20px;height:20px}
+.kp .k b{display:block;font-size:15px}.kp .k span{font-size:12px;color:var(--muted)}
+.dg{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px}
+.dg2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media (max-width:1100px){.dg,.dg2{grid-template-columns:1fr}}
+.ch{padding:16px}
+.ch .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ch h3{margin:0;font-size:14px}.ch .st{font-size:12px;color:var(--muted)}
+.ch .top .r{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.stats div{border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.stats span{display:block;font-size:11px;color:var(--muted)}.stats b{font-size:14px}
+.stats b.p{color:var(--pri)}
+.legend{display:flex;gap:14px;font-size:12px;margin-bottom:4px}.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+svg.chart{width:100%;height:auto;display:block}
+svg.chart text{fill:var(--muted);font-size:10px}
+svg.chart .gl{stroke:var(--line)}
+
+/* pos */
+.pos{display:grid;grid-template-columns:1fr 360px;gap:16px}
+@media (max-width:1000px){.pos{grid-template-columns:1fr}}
+.res{max-height:260px;overflow:auto;border-top:1px solid var(--line)}
+.res .it{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.res .it:hover{background:var(--head)}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.qty button{width:32px;height:32px;border:0;background:var(--head);cursor:pointer;font-size:16px}
+.qty input{width:56px;height:32px;border:0;text-align:center;background:var(--card)}
+.tot{padding:16px}.tot .ln{display:flex;justify-content:space-between;padding:4px 0;color:var(--muted)}
+.tot .big{font-size:28px;font-weight:800;color:var(--ink);text-align:right;margin:8px 0 12px}
+.cajas{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.caja{width:200px;padding:18px;text-align:center;cursor:pointer;transition:transform .1s}
+.caja:hover{transform:translateY(-2px)}
+.caja .lk{width:46px;height:46px;border-radius:50%;background:var(--head);display:grid;place-items:center;margin:0 auto 10px;color:var(--muted)}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:12px}
+.tab{flex:1;min-width:90px;min-height:56px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.tab.on{border-color:var(--pri);background:var(--pri-soft);color:var(--pri-2)}
+.paybig{background:#22c55e;color:#fff;font-size:34px;font-weight:800;text-align:center;padding:14px;border-radius:8px;margin-bottom:12px}
+
+/* modal + toast */
+.mb{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+.mb.open{display:flex}
+.md{background:var(--card);border-radius:12px;width:100%;max-width:520px;max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.md.wide{max-width:820px}
+.md .mh{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}.md .mh h3{margin:0;font-size:15px;flex:1}
+.md .mc{padding:16px}.md .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+.note{display:flex;gap:10px;background:var(--pri-soft);border-radius:8px;padding:12px;font-size:13px}
+#toast{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;flex-direction:column;gap:8px}
+#toast div{background:#111827;color:#fff;padding:10px 14px;border-radius:8px;box-shadow:var(--sh);max-width:340px;font-size:13px}
+#toast div.err{background:var(--bad)}
+.err-t{color:var(--bad);font-size:12px;margin-top:6px}
+#login{min-height:100vh;display:grid;place-items:center;padding:16px;background:linear-gradient(135deg,#1e3a8a,#1a9ad6)}
+#login .card{width:100%;max-width:360px;padding:28px;text-align:center}
+#login .in{text-align:center;font-size:24px;letter-spacing:.3em;min-height:50px;margin:14px 0}
+#login #licBox{text-align:left}#login #licBox .in{text-align:left;font-size:14px;letter-spacing:normal;min-height:40px;margin:0}
+#login #licCod{font-family:Consolas,monospace;font-size:15px;letter-spacing:.05em}
+@media print{#side,#top,.no-print,.filters,.tf{display:none!important}#wrap{margin:0}.card{box-shadow:none;border:0}body{background:#fff}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<section id="login" class="hidden">
+  <form class="card" id="loginForm">
+    <img src="/logo.png" alt="Maxsel Sistemas de Punto de Venta" style="width:100%;max-width:300px;height:auto;display:block;margin:0 auto 10px">
+    <div style="font-weight:800;font-size:18px">POS Nube <span style="color:var(--brand)">para Akasia</span></div>
+    <div id="pinArea"><div class="hint">Ingresa la clave de tu nube</div>
+    <input class="in" id="pin" type="password" autocomplete="current-password" aria-label="Clave" maxlength="12">
+    <div class="err-t" id="loginErr"></div>
+    <button class="btn pri lg" style="width:100%">Entrar</button>
+    <a href="#" id="olvideLnk" class="hint" style="display:block;text-align:center;margin-top:10px">¿Olvidaste tu clave?</a>
+    <div id="olvideBox" class="hidden" style="margin-top:10px;text-align:left">
+      <div id="olvideMsg" class="hint"></div>
+      <div id="olvideForm" class="hidden">
+        <label class="f" for="olvNueva" style="margin-top:8px">Clave nueva</label><input class="in" id="olvNueva" type="password" maxlength="12" autocomplete="new-password">
+        <label class="f" for="olvOk" style="margin-top:8px">Confirmar clave nueva</label><input class="in" id="olvOk" type="password" maxlength="12" autocomplete="new-password">
+        <div class="err-t" id="olvErr"></div>
+        <button type="button" class="btn pri" id="olvBtn" style="width:100%;margin-top:8px">Guardar clave nueva</button>
+      </div>
+    </div></div>
+    <div id="licBox" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">
+      <div id="licMsg" class="hint"></div>
+      <div id="licAct" class="hidden">
+        <label class="f" for="licCod" style="margin-top:8px">Código de este equipo</label>
+        <div class="row-in"><input class="in" id="licCod" readonly><button type="button" class="btn" id="licCopiar">Copiar</button></div>
+        <div class="hint">Envíalo a Maxsel para recibir tu clave de licencia.</div>
+        <label class="f" for="licClave" style="margin-top:10px">Clave de licencia</label>
+        <textarea class="in" id="licClave" rows="3" placeholder="NUBE1-…" style="min-height:72px;padding:8px 10px;font-family:Consolas,monospace;font-size:12px"></textarea>
+        <div class="err-t" id="licErr"></div>
+        <button type="button" class="btn pri" id="licBtn" style="width:100%;margin-top:8px">Activar licencia</button>
+      </div>
+      <button type="button" class="btn" id="licAbrir" style="width:100%;margin-top:8px">Activar o renovar licencia</button>
+    </div>
+  </form>
+</section>
+
+<div id="app" class="hidden">
+  <aside id="side" aria-label="Menú">
+    <div class="brand"><img src="/icono.png" alt="Maxsel"><div><b>MAXSEL POS</b><small>NUBE PARA AKASIA</small></div></div>
+    <div class="who"><svg class="i"><use href="#i-user"/></svg><span id="who">—</span></div>
+    <nav id="menu"></nav>
+    <div class="promo"><b>Maxsel POS Nube</b>Conectada en tiempo real a Akasia Punto de Venta de esta sucursal.</div>
+  </aside>
+  <div id="scrim"></div>
+  <div id="wrap">
+    <header id="top">
+      <button class="ib" id="btnMenu" aria-label="Mostrar u ocultar menú"><svg class="i"><use href="#i-panel"/></svg></button>
+      <div style="flex:1"></div>
+      <button class="ib" id="btnRefresh" aria-label="Actualizar"><svg class="i"><use href="#i-refresh"/></svg></button>
+      <button class="ib" id="btnTheme" aria-label="Modo claro u oscuro"><svg class="i"><use href="#i-contrast"/></svg></button>
+      <div class="pill" id="suc">—</div>
+      <button class="btn" id="btnSalir" aria-label="Cerrar sesión">Salir</button>
+    </header>
+    <main id="page"></main>
+  </div>
+</div>
+
+<div class="mb" id="modal"><div class="md" id="md" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-dollar" viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8M12 13v8"/></symbol>
+  <symbol id="i-truck" viewBox="0 0 24 24"><path d="M1 4h14v12H1zM15 9h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 7h14l-1 14H6z"/><path d="M9 7a3 3 0 0 1 6 0"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 4a3.5 3.5 0 0 1 0 7M22 21a7 7 0 0 0-4-6.3"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><path d="M9 2h6v4H9zM9 12h6M9 16h4"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-panel" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="i-contrast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M3 9l1.5-5h15L21 9M3 9h18v1a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8M10 21v-5h4v5"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L22 7H6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.8-1.2"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h13l-4-4M17 17H4l4 4"/></symbol>
+  <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+</svg>
+
+<script>/* qrcode-generator 1.4.4 · (c) Kazuhiko Arase · licencia MIT */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,(function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1}))},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(n*r,o*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(t,r){var e=n("友");if(2!=e.length||38726!=(e[0]<<8|e[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}((function(){return qrcode}));
+</script>
+<script>
+"use strict";
+// ======================================================================= utilidades
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => (Number(n) < 0 ? "-$" : "$") + Math.abs(Number(n || 0)).toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2});
+const qty = n => Number(n || 0).toLocaleString("es-MX", {maximumFractionDigits:3});
+const ymd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const hoy = () => ymd(new Date());
+const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const fLarga = s => { if (!s) return ""; const [y,m,d] = s.slice(0,10).split("-"); return `${+d} ${MESES[+m-1].slice(0,3)} ${y}`; };
+const fHora = s => { if (!s || s.length < 16) return ""; let h = +s.slice(11,13); const ap = h < 12 ? "a.m." : "p.m."; h = h % 12 || 12; return h + ":" + s.slice(14,16) + " " + ap; };
+const fDT = s => s ? fLarga(s) + ", " + fHora(s) : "—";
+const ico = (n, cls = "i") => `<svg class="${cls}"><use href="#i-${n}"/></svg>`;
+const store = { get(k){ try { return localStorage.getItem(k) } catch(e) { return null } }, set(k,v){ try { localStorage.setItem(k,v) } catch(e) {} }, del(k){ try { localStorage.removeItem(k) } catch(e) {} } };
+const loading = (t = "Cargando…") => `<div class="empty"><div class="spin"></div>${esc(t)}</div>`;
+const vacio = (t = "Parece que no podemos encontrar lo que estás buscando.", s = "Intenta buscando algo más") => `<div class="empty"><b>${esc(t)}</b>${esc(s)}</div>`;
+
+let PIN = store.get("pin") || "", INFO = null, CAT = null;
+
+// dentro de la nube central (/t/{id}/) se usa la sesión del usuario en vez del PIN de la tienda
+const EN_CENTRAL = !!(window.MAXSEL && MAXSEL.central);
+const API_BASE = (window.MAXSEL && MAXSEL.base) || "/";
+const authHeaders = () => EN_CENTRAL ? { "X-Sesion": store.get("sesion_central") || "" } : { "X-Pin": PIN };
+async function api(path, body) {
+  const opt = { headers: authHeaders() };
+  if (body !== undefined) { opt.method = "POST"; opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+  const r = await fetch(API_BASE + "api/" + path, opt);
+  const data = await r.json().catch(() => ({ error: "Respuesta inválida del servidor" }));
+  if (r.status === 401 || r.status === 428) { logout(); throw new Error(EN_CENTRAL ? "Inicia sesión en la central" : "Clave incorrecta"); }
+  // nube del negocio vencida o suspendida por Maxsel
+  if (r.status === 402) { logout(); await revisarLic(); $("#loginErr").textContent = data.error; throw new Error(data.error); }
+  if (!r.ok) throw new Error(data.error || "Error " + r.status);
+  return data;
+}
+// evita que una respuesta vieja (filtro cambiado rápido) sobrescriba la más reciente
+const ultimo = (() => { const m = {}; return k => { const n = (m[k] = (m[k] || 0) + 1); return () => m[k] === n; }; })();
+function toast(msg, err) { const d = document.createElement("div"); if (err) d.className = "err"; d.textContent = msg; $("#toast").appendChild(d); setTimeout(() => d.remove(), 3500); }
+async function catalogos() { return CAT || (CAT = await api("catalogos")); }
+
+// ---- fotos de productos (Akasia las guarda en Base64 en imagenes_productos)
+const fotoCache = new Map();
+const thumb = (p, cls = "") => `<div class="th ${cls}" ${p.tiene_imagen ? `data-img="${esc(p.uuid_producto_sucursal)}"` : ""}>${ico("box")}</div>`;
+async function urlFoto(id) {
+  if (fotoCache.has(id)) return fotoCache.get(id);
+  const r = await fetch(`${API_BASE}api/productos/${encodeURIComponent(id)}/imagen`, { headers: authHeaders() });
+  const url = r.ok ? URL.createObjectURL(await r.blob()) : null;
+  fotoCache.set(id, url); return url;
+}
+function cargarFotos(root = document) {
+  $$("[data-img]", root).forEach(el => { const id = el.dataset.img; el.removeAttribute("data-img");
+    urlFoto(id).then(u => { if (u) el.innerHTML = `<img src="${u}" alt="" loading="lazy">`; }).catch(() => {}); });
+}
+// reduce la foto a máx. 800 px en JPEG para no pasar de 1 MB (límite de Akasia)
+function reducirImagen(file) {
+  return new Promise((res, rej) => {
+    if (!/^image\//.test(file.type)) return rej(new Error("El archivo no es una imagen"));
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      let w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, 800 / Math.max(w, h));
+      const cv = document.createElement("canvas"); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+      const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(u);
+      let q = .85, d = cv.toDataURL("image/jpeg", q);
+      while (d.length > 1300000 && q > .4) { q -= .1; d = cv.toDataURL("image/jpeg", q); }
+      res(d);
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error("No se pudo leer la imagen")); };
+    img.src = u;
+  });
+}
+
+function openModal(html, wide) { const m = $("#md"); m.className = "md" + (wide ? " wide" : ""); m.innerHTML = html; $("#modal").classList.add("open"); const f = m.querySelector("input:not([readonly]),select"); if (f) setTimeout(() => f.focus(), 50); }
+function closeModal() { $("#modal").classList.remove("open"); }
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal" || e.target.closest("[data-close]")) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+function confirmar(titulo, texto, okTxt = "Confirmar") {
+  return new Promise(res => {
+    openModal(`<div class="mh"><h3>${esc(titulo)}</h3><button class="ib" data-close aria-label="Cerrar">${ico("x")}</button></div>
+      <div class="mc"><div class="note">${ico("alert")}<div>${esc(texto)}</div></div></div>
+      <div class="mf"><button class="btn" data-close id="cNo">Cancelar</button><button class="btn ok" id="cSi">${esc(okTxt)}</button></div>`);
+    $("#cSi").onclick = () => { closeModal(); res(true); };
+    $("#cNo").onclick = () => res(false);
+  });
+}
+function header(icon, title, sub, crumbs, acts = "") {
+  return `<div class="card ph"><div class="ico">${ico(icon)}</div><div><h1>${esc(title)}</h1><div class="sub2">${esc(sub)}</div>
+    <div class="crumb"><a href="#/inicio">Inicio</a>${crumbs.map(c => " › " + esc(c)).join("")}</div></div><div class="acts">${acts}</div></div>`;
+}
+function descargarCSV(nombre, filas) {
+  const csv = "﻿" + filas.map(r => r.map(v => { const s = String(v ?? ""); return /[",;\n]/.test(s) ? '"' + s.replace(/"/g,'""') + '"' : s; }).join(",")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"})); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// ======================================================================= gráficas SVG
+function niceMax(v) { if (v <= 0) return 10; const p = Math.pow(10, Math.floor(Math.log10(v))); const n = v / p; return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p; }
+function shortMoney(v) { return v >= 1000000 ? "$" + (v/1e6).toFixed(1) + "M" : v >= 1000 ? "$" + (v/1000).toFixed(v >= 10000 ? 0 : 1) + "k" : "$" + Math.round(v); }
+function barChart(serie, { h = 220, hl = -1, every = 1 } = {}) {
+  const W = 640, H = h, L = 46, B = 26, T = 10, max = niceMax(Math.max(...serie.map(s => s.total), 0));
+  const bw = (W - L - 6) / serie.length, id = "g" + Math.random().toString(36).slice(2, 7);
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfica de barras"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--bar1)"/><stop offset="1" stop-color="var(--bar2)"/></linearGradient></defs>`;
+  for (let i = 0; i <= 4; i++) { const y = T + (H - T - B) * i / 4; s += `<line class="gl" x1="${L}" x2="${W}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+3}" text-anchor="end">${shortMoney(max * (4-i) / 4)}</text>`; }
+  serie.forEach((d, i) => {
+    const bh = d.total > 0 ? Math.max(2, (H - T - B) * d.total / max) : 0, x = L + i * bw + bw * .15, y = H - B - bh;
+    if (bh) s += `<rect x="${x}" y="${y}" width="${bw*.7}" height="${bh}" rx="3" fill="url(#${id})"><title>${esc(d.etiqueta)}: ${money(d.total)} · ganancia ${money(d.ganancia)} · ${d.tickets} tickets</title></rect><circle cx="${x+bw*.35}" cy="${y}" r="2.5" fill="var(--blue)"/>`;
+    else s += `<circle cx="${x+bw*.35}" cy="${H-B-2}" r="2" fill="var(--muted)" opacity=".6"/>`;
+    if (i % every === 0) s += `<text x="${x+bw*.35}" y="${H-8}" text-anchor="middle" ${i === hl ? 'style="fill:var(--blue);font-weight:700"' : ""}>${esc(d.etiqueta)}</text>`;
+  });
+  return s + "</svg>";
+}
+function lineChart(serie, { h = 220, every = 1 } = {}) {
+  const W = 640, H = h, L = 52, B = 26, T = 10, vals = serie.flatMap(s => [s.total, s.ganancia]);
+  const max = niceMax(Math.max(...vals, 0)), min = Math.min(0, ...vals), rng = max - min || 1;
+  const n = serie.length, X = i => L + (n === 1 ? (W-L)/2 : i * (W - L - 10) / (n - 1)), Y = v => T + (H - T - B) * (1 - (v - min) / rng);
+  const path = k => serie.map((d, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(d[k]).toFixed(1)).join(" ");
+  const area = k => path(k) + ` L${X(n-1).toFixed(1)} ${Y(Math.max(min,0))} L${X(0).toFixed(1)} ${Y(Math.max(min,0))} Z`;
+  let s = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfica de ventas y ganancia">`;
+  for (let i = 0; i <= 4; i++) { const v = max - rng * i / 4, y = Y(v); s += `<line class="gl" x1="${L}" x2="${W}" y1="${y}" y2="${y}"/><text x="${L-6}" y="${y+3}" text-anchor="end">${shortMoney(v)}</text>`; }
+  s += `<path d="${area("total")}" fill="var(--bar1)" opacity=".12"/><path d="${path("total")}" fill="none" stroke="var(--blue)" stroke-width="2.2"/>`;
+  s += `<path d="${area("ganancia")}" fill="var(--gan)" opacity=".12"/><path d="${path("ganancia")}" fill="none" stroke="var(--gan)" stroke-width="2.2"/>`;
+  serie.forEach((d, i) => {
+    s += `<circle cx="${X(i)}" cy="${Y(d.total)}" r="${d.total ? 3 : 1.5}" fill="var(--blue)"><title>${esc(d.etiqueta)}: ventas ${money(d.total)} · ganancia ${money(d.ganancia)}</title></circle>`;
+    if (i % every === 0) s += `<text x="${X(i)}" y="${H-8}" text-anchor="middle">${esc(d.etiqueta)}</text>`;
+  });
+  return s + "</svg>";
+}
+
+// ======================================================================= menú y navegación
+const MENU = [
+  ["inicio", "Inicio", "home"],
+  ["vender", "Vender", "dollar"],
+  ["Productos", "box", [["productos","Lista de productos"],["producto-nuevo","Agregar producto"]]],
+  ["Mercancía", "truck", [["movimientos","Movimientos"],["entrada","Entrada"],["salida","Salida"]]],
+  ["Ventas", "bag", [["ventas","Ventas"],["cotizaciones","Cotizaciones"]]],
+  ["Cajas", "card", [["caja-actual","Caja actual"],["cortes","Cortes históricos"]]],
+  ["Cuentas por cobrar", "cal", [["deudores","Clientes deudores"],["estado-cuenta","Estado de cuenta"],["cuentas-productos","Cuentas por producto"],["pagos","Lista de pagos"]]],
+  ["Reportes", "chart", [["reporte","Reporte de ventas"],["reporte-productos","Ventas por producto"],["reporte-clientes","Ventas por cliente"],["kardex","Kardex de producto"]]],
+  ["clientes", "Clientes", "users"],
+  ["inventarios", "Inventarios", "clip"],
+  ["bitacora", "Bitácora", "list"],
+  ["configuracion", "Configuración", "gear"],
+];
+function renderMenu() {
+  $("#menu").innerHTML = MENU.map(m => Array.isArray(m[2])
+    ? `<div class="grp" data-g="${esc(m[0])}"><button class="mi" type="button">${ico(m[1])}<span>${esc(m[0])}</span>${ico("chev","i chev")}</button>
+       <div class="sub">${m[2].map(s => `<a href="#/${s[0]}" data-r="${s[0]}">${esc(s[1])}</a>`).join("")}</div></div>`
+    : `<a class="mi" href="#/${m[0]}" data-r="${m[0]}">${ico(m[2])}<span>${esc(m[1])}</span></a>`).join("");
+  $$("#menu .grp>.mi").forEach(b => b.onclick = () => b.parentElement.classList.toggle("open"));
+}
+function marcarMenu(r) {
+  $$("#menu [data-r]").forEach(a => a.classList.toggle("act", a.dataset.r === r));
+  const a = $(`#menu [data-r="${r}"]`); if (a && a.closest(".grp")) a.closest(".grp").classList.add("open");
+}
+$("#btnMenu").onclick = () => { if (innerWidth < 1024) document.body.classList.toggle("menu"); else document.body.classList.toggle("collapsed"); };
+$("#scrim").onclick = () => document.body.classList.remove("menu");
+$("#btnTheme").onclick = () => { const d = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = d; store.set("theme", d); };
+$("#btnRefresh").onclick = () => route();
+document.documentElement.dataset.theme = store.get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+const PAGES = {};
+let timer = null;
+async function route() {
+  clearInterval(timer);
+  const [r, arg] = (location.hash.replace(/^#\/?/, "") || "inicio").split("/");
+  const fn = PAGES[r] || PAGES.inicio;
+  marcarMenu(PAGES[r] ? r : "inicio");
+  document.body.classList.remove("menu");
+  $("#page").innerHTML = loading();
+  scrollTo(0, 0);
+  try { await fn(arg ? decodeURIComponent(arg) : undefined); }
+  catch (e) { $("#page").innerHTML = `<div class="card">${vacio("No se pudo cargar", e.message)}</div>`; }
+}
+addEventListener("hashchange", route);
+
+// ======================================================================= Inicio (tablero)
+let dash = { fecha: hoy(), semana: 0, mes: hoy().slice(0,7), anio: new Date().getFullYear() };
+PAGES.inicio = async () => {
+  const d = await api(`dashboard?fecha=${dash.fecha}&semana=${dash.semana}&mes=${dash.mes}&anio=${dash.anio}`);
+  const k = d.kpis, f = d.flujo, s = d.semana, m = d.mes.datos, a = d.anio.datos;
+  const hlHora = dash.fecha === hoy() ? new Date().getHours() : -1;
+  const stats = x => `<div class="stats"><div><span>Total</span><b class="p">${money(x.total)}</b></div><div><span>Ganancia</span><b class="p">${money(x.ganancia)}</b></div>
+    <div><span>Transacciones</span><b>${qty(x.tickets)}</b></div><div><span>Margen</span><b><span class="bdg green">${x.margen}%</span></b></div></div>
+    <div class="legend"><span><i style="background:var(--blue)"></i>Ventas</span><span><i style="background:var(--gan)"></i>Ganancia</span></div>`;
+  const ini = new Date(s.inicio + "T00:00"), fin = new Date(s.fin + "T00:00");
+  $("#page").innerHTML = `
+  <div class="card kp">
+    <div class="hd"><img src="/logo.png" alt="Maxsel Sistemas de Punto de Venta" style="height:46px;width:auto;max-width:260px"><div><h2 style="color:var(--brand);font-size:16px">POS Nube para Akasia</h2><div class="sub2">Panel de Control Principal</div></div></div>
+    <a class="k" href="#/ventas" data-vf="1" style="color:inherit">${ico("dollar")}<div><b>${money(k.ventas)}</b><span>Ventas ${dash.fecha === hoy() ? "hoy" : fLarga(dash.fecha)}</span></div></a>
+    <a class="k" href="#/ventas" data-vf="1" style="color:inherit">${ico("cart")}<div><b>${qty(k.transacciones)}</b><span>Transacciones</span></div></a>
+    <a class="k" href="#/clientes" style="color:inherit">${ico("users")}<div><b>${qty(k.clientes)}</b><span>Clientes</span></div></a>
+    <a class="k" href="#/reporte" data-rf="1" style="color:inherit">${ico("box")}<div><b>${qty(k.productos)}</b><span>Productos vendidos</span></div></a>
+  </div>
+  <div class="dg">
+    <div class="card ch"><div class="top"><div><h3>Flujo de Ventas</h3><div class="st">Ventas por hora</div></div>
+      <div class="r"><span class="bdg ${f.cambio >= 0 ? "green" : "soft-bad"}">${f.cambio >= 0 ? "↑" : "↓"} ${Math.abs(f.cambio)}%</span><span class="bdg blue">Ganancia: ${money(f.ganancia)}</span>
+      <input type="date" class="in" id="dFecha" value="${dash.fecha}" style="width:auto" aria-label="Fecha"></div></div>
+      ${barChart(f.serie, { hl: hlHora, every: innerWidth < 700 ? 4 : 2 })}</div>
+    <div class="card ch"><div class="top"><h3>${ico("chart")} Ventas de la Semana - ${ini.getDate()} al ${fin.getDate()} de ${MESES[fin.getMonth()]} ${fin.getFullYear()}</h3>
+      <div class="r"><button class="btn" id="sPrev" aria-label="Semana anterior">${ico("left")}</button><button class="btn" id="sNext" aria-label="Semana siguiente">${ico("chev")}</button></div></div>
+      <div class="chips" style="margin-bottom:6px"><span class="bdg sky">Total: ${money(s.datos.total)}</span><span class="bdg gray">${qty(s.datos.tickets)} Transacciones</span><span class="bdg green">Ganancia: ${money(s.datos.ganancia)} (${s.datos.margen}%)</span></div>
+      ${barChart(s.datos.serie)}</div>
+  </div>
+  <div class="dg2">
+    <div class="card ch"><div class="top"><h3>Ventas del Mes - ${MESES[+d.mes.mes.slice(5)-1].replace(/^./, c => c.toUpperCase())} de ${d.mes.mes.slice(0,4)}</h3>
+      <div class="r"><input type="month" class="in" id="dMes" value="${d.mes.mes}" style="width:auto" aria-label="Mes"></div></div>${stats(m)}${lineChart(m.serie, { every: innerWidth < 700 ? 5 : 2 })}</div>
+    <div class="card ch"><div class="top"><h3>Ventas Mensuales ${d.anio.anio}</h3>
+      <div class="r"><select class="in" id="dAnio" style="width:auto" aria-label="Año">${[0,1,2,3].map(i => new Date().getFullYear() - i).map(y => `<option ${y === d.anio.anio ? "selected" : ""}>${y}</option>`).join("")}</select></div></div>${stats(a)}${lineChart(a.serie)}</div>
+  </div>`;
+  // los indicadores llevan a la pantalla correspondiente con la fecha elegida
+  $$("[data-vf]").forEach(a => a.onclick = () => { venF = { desde: dash.fecha, hasta: dash.fecha }; });
+  $$("[data-rf]").forEach(a => a.onclick = () => { repF = { desde: dash.fecha, hasta: dash.fecha, caja: "", q: "" }; });
+  $("#dFecha").onchange = e => { dash.fecha = e.target.value || hoy(); dash.semana = 0; route(); };
+  $("#sPrev").onclick = () => { dash.semana--; route(); };
+  $("#sNext").onclick = () => { dash.semana++; route(); };
+  $("#dMes").onchange = e => { dash.mes = e.target.value || hoy().slice(0,7); route(); };
+  $("#dAnio").onchange = e => { dash.anio = +e.target.value; route(); };
+  timer = setInterval(() => { if (!document.hidden && !$("#modal").classList.contains("open") && location.hash.replace(/^#\/?/,"").split("/")[0] in {"":1,inicio:1}) route(); }, 60000);
+};
+
+// ======================================================================= Vender (POS web)
+let pos = { corte: null, caja: "", carrito: [] };
+PAGES.vender = async () => {
+  const cj = await api("cajas");
+  if (pos.corte && !cj.some(c => c.turno_abierto === pos.corte)) pos.corte = null;
+  if (!pos.corte) {
+    $("#page").innerHTML = `<div style="text-align:center;padding:30px 0">${ico("store","i")}<h2 style="margin:8px 0 2px">Seleccionar Caja Registradora</h2>
+      <div class="sub2">Elige una caja para comenzar a vender</div><div class="cajas">${cj.map(c => `
+      <div class="card caja" data-c="${esc(c.uuid_caja)}" data-t="${esc(c.turno_abierto || "")}" data-n="${esc(c.caja)}" role="button" tabindex="0">
+        <div class="lk">${ico(c.turno_abierto ? "unlock" : "lock")}</div><b>Caja ${esc(c.caja)}</b><br>
+        <span class="bdg ${c.turno_abierto ? "green" : "gray"}" style="margin-top:6px">${c.turno_abierto ? "Turno activo" : "Turno inactivo"}</span></div>`).join("")}</div></div>`;
+    $$(".caja").forEach(el => el.onclick = () => {
+      if (el.dataset.t) { pos.corte = el.dataset.t; pos.caja = el.dataset.n; route(); }
+      else abrirTurnoModal(el.dataset.c, el.dataset.n, () => route());
+    });
+    return;
+  }
+  renderPOS();
+};
+function abrirTurnoModal(uCaja, nombre, done) {
+  openModal(`<div class="mh"><h3>Abrir turno en la caja ${esc(nombre)}</h3><button class="ib" data-close aria-label="Cerrar">${ico("x")}</button></div>
+    <div class="mc"><p class="sub2" style="margin-top:0">Es necesario abrir un turno en la caja para poder realizar ventas. Quedará a nombre de ${esc(INFO.usuario)}.</p>
+    <label class="f" for="mIni">Monto inicial (fondo de caja)</label><input class="in" id="mIni" inputmode="decimal" value="0"><div class="err-t" id="mErr"></div></div>
+    <div class="mf"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="mOk">Abrir turno</button></div>`);
+  $("#mOk").onclick = async () => {
+    try { $("#mOk").disabled = true; const r = await api("turnos/abrir", { uuid_caja: uCaja, monto_inicial: $("#mIni").value }); closeModal(); toast("Turno abierto en caja " + nombre); pos.corte = r.uuid_cortecaja; pos.caja = nombre; done && done(); }
+    catch (e) { $("#mErr").textContent = e.message; $("#mOk").disabled = false; }
+  };
+}
+function calcLinea(p, cant) {
+  const iva = p.tipo_factor_iva === "Tasa" ? p.tasa_cuota_iva / 100 : 0, ieps = p.tipo_factor_ieps === "Tasa" ? p.tasa_cuota_ieps / 100 : 0;
+  const total = p.impuesto_incluido ? p.precio_venta * cant : p.precio_venta * cant * (1 + ieps) * (1 + iva);
+  const base = total / ((1 + ieps) * (1 + iva));
+  return { total, base, imp: total - base };
+}
+function renderPOS() {
+  $("#page").innerHTML = `${header("dollar", "Vender", "Caja " + pos.caja + " · las ventas se registran en Akasia al instante", ["Vender"],
+      `<button class="btn" id="pCambiar">${ico("swap")} Cambiar caja</button>`)}
+    <div class="pos">
+      <div class="card">
+        <div class="pad" style="padding-bottom:10px"><div class="row-in"><input class="in" id="pQ" placeholder="Escanea o busca por nombre / código…" autocomplete="off" aria-label="Buscar producto"><button class="btn" id="pBuscar" aria-label="Buscar">${ico("search")}</button></div></div>
+        <div class="res" id="pRes"></div>
+        <div class="tw"><table class="t"><thead><tr><th>Código</th><th>Producto</th><th class="num">Precio</th><th>Cant.</th><th class="num">Importe</th><th></th></tr></thead><tbody id="pCar"></tbody></table></div>
+      </div>
+      <div class="card tot" id="pTot"></div>
+    </div>`;
+  $("#pCambiar").onclick = () => { pos.corte = null; route(); };
+  let tq;
+  $("#pQ").oninput = () => { clearTimeout(tq); tq = setTimeout(buscarPOS, 250); };
+  $("#pQ").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); buscarPOS(true); } };
+  $("#pBuscar").onclick = () => buscarPOS(true);
+  $("#pQ").focus();
+  pintarCarrito();
+}
+async function buscarPOS(enter) {
+  const q = $("#pQ").value.trim(); if (!q) { $("#pRes").innerHTML = ""; return; }
+  const vig = ultimo("pos"); const r = await api("productos?q=" + encodeURIComponent(q)); if (!vig()) return;
+  const exacto = r.items.find(p => p.cbarras.toUpperCase() === q.toUpperCase());
+  if (enter && (exacto || r.items.length === 1)) { agregarCarrito(exacto || r.items[0]); $("#pQ").value = ""; $("#pRes").innerHTML = ""; return; }
+  $("#pRes").innerHTML = r.items.length ? r.items.slice(0, 20).map((p, i) => `<div class="it" data-i="${i}">${thumb(p, "sm")}<div style="flex:1;min-width:0"><b>${esc(p.nombre_producto)}</b><div class="hint">${esc(p.cbarras)} · existencia ${qty(p.existencia)}</div></div><b>${money(p.precio_venta)}</b></div>`).join("") : vacio("Sin resultados", "");
+  cargarFotos($("#pRes"));
+  $$("#pRes .it").forEach(el => el.onclick = () => { agregarCarrito(r.items[+el.dataset.i]); $("#pQ").value = ""; $("#pRes").innerHTML = ""; $("#pQ").focus(); });
+}
+function agregarCarrito(p) {
+  if (p.is_kit) return toast("Los kits se venden desde la caja de Akasia", true);
+  const ya = pos.carrito.find(x => x.p.uuid_producto_sucursal === p.uuid_producto_sucursal);
+  if (ya) ya.cant += 1; else pos.carrito.push({ p, cant: 1 });
+  pintarCarrito();
+}
+function pintarCarrito() {
+  const c = pos.carrito;
+  $("#pCar").innerHTML = c.length ? c.map((x, i) => `<tr><td>${esc(x.p.cbarras)}</td><td><div style="display:flex;gap:10px;align-items:center">${thumb(x.p, "sm")}<div><b>${esc(x.p.nombre_producto)}</b>${x.p.is_inventory && x.cant > x.p.existencia ? '<div class="hint" style="color:var(--bad)">Existencia: ' + qty(x.p.existencia) + "</div>" : ""}</div></div></td>
+      <td class="num">${money(x.p.precio_venta)}</td><td><span class="qty"><button data-m="${i}" aria-label="Menos">−</button><input data-q="${i}" value="${x.cant}" inputmode="decimal" aria-label="Cantidad"><button data-p="${i}" aria-label="Más">+</button></span></td>
+      <td class="num"><b>${money(calcLinea(x.p, x.cant).total)}</b></td><td><button class="ib" data-d="${i}" aria-label="Quitar">${ico("trash")}</button></td></tr>`).join("")
+    : `<tr><td colspan="6">${vacio("No hay productos agregados aún", "Escanea un código o busca un producto para comenzar")}</td></tr>`;
+  cargarFotos($("#pCar"));
+  $$("#pCar [data-m]").forEach(b => b.onclick = () => { const x = c[+b.dataset.m]; x.cant = Math.max(1, x.cant - 1); pintarCarrito(); });
+  $$("#pCar [data-p]").forEach(b => b.onclick = () => { c[+b.dataset.p].cant += 1; pintarCarrito(); });
+  $$("#pCar [data-q]").forEach(inp => inp.onchange = () => { const v = parseFloat(inp.value.replace(",", ".")); if (v > 0) c[+inp.dataset.q].cant = v; pintarCarrito(); });
+  $$("#pCar [data-d]").forEach(b => b.onclick = () => { c.splice(+b.dataset.d, 1); pintarCarrito(); });
+  const t = c.reduce((a, x) => { const l = calcLinea(x.p, x.cant); a.total += l.total; a.base += l.base; a.imp += l.imp; a.n += x.cant; return a; }, { total: 0, base: 0, imp: 0, n: 0 });
+  $("#pTot").innerHTML = `<div class="ln"><span>Artículos</span><span>${qty(t.n)}</span></div><div class="ln"><span>Subtotal</span><span>${money(t.base)}</span></div>
+    <div class="ln"><span>Impuestos</span><span>${money(t.imp)}</span></div><div class="ln"><span>TOTAL</span></div><div class="big">${money(t.total)}</div>
+    <button class="btn ok lg" style="width:100%" id="pCobrar" ${c.length ? "" : "disabled"}>${ico("dollar")} Cobrar</button>
+    <button class="btn danger" style="width:100%;margin-top:8px" id="pBorrar" ${c.length ? "" : "disabled"}>${ico("trash")} Borrar venta</button>`;
+  $("#pBorrar").onclick = () => { pos.carrito = []; pintarCarrito(); };
+  $("#pCobrar").onclick = () => cobrar(Math.round(t.total * 100) / 100);
+}
+function cobrar(total) {
+  const FP = [["01","Efectivo","dollar"],["28","Tarjeta débito","card"],["04","Tarjeta crédito","card"],["03","Transferencia","swap"]];
+  let fp = "01";
+  openModal(`<div class="mh"><h3>Total a cobrar</h3><button class="ib" data-close aria-label="Cerrar">${ico("x")}</button></div><div class="mc">
+    <div class="tabs">${FP.map(f => `<button class="tab ${f[0] === fp ? "on" : ""}" data-f="${f[0]}">${ico(f[2])}${f[1]}</button>`).join("")}</div>
+    <div class="paybig">${money(total)}</div><div id="cBody"></div><div class="err-t" id="cErr"></div></div>
+    <div class="mf"><button class="btn" data-close>Regresar</button><button class="btn ok lg" id="cOk">${ico("check")} Cobrar</button></div>`);
+  const body = () => {
+    $("#cBody").innerHTML = fp === "01"
+      ? `<label class="f" for="cRec">Recibe (MXN)</label><input class="in" id="cRec" inputmode="decimal" style="font-size:22px;min-height:48px" value="${total.toFixed(2)}"><div style="margin-top:10px;font-size:18px">Cambio: <b id="cCam">$0.00</b></div>`
+      : `<label class="f" for="cRef">Núm. de autorización o referencia</label><input class="in" id="cRef" maxlength="200">`;
+    const rec = $("#cRec");
+    if (rec) { rec.select(); rec.oninput = () => { const v = parseFloat(rec.value.replace(",", ".")) || 0; $("#cCam").textContent = money(Math.max(0, v - total)); }; rec.focus(); }
+  };
+  $$(".tab").forEach(b => b.onclick = () => { fp = b.dataset.f; $$(".tab").forEach(x => x.classList.toggle("on", x === b)); body(); });
+  body();
+  $("#cOk").onclick = async () => {
+    const btn = $("#cOk"); btn.disabled = true; $("#cErr").textContent = "";
+    try {
+      const r = await api("ventas", { uuid_cortecaja: pos.corte, forma: fp, recibido: $("#cRec") ? $("#cRec").value : total, referencia: $("#cRef") ? $("#cRef").value : "",
+        items: pos.carrito.map(x => ({ uuid_producto_sucursal: x.p.uuid_producto_sucursal, cantidad: x.cant })) });
+      pos.carrito = [];
+      openModal(`<div class="mc" style="text-align:center;padding:30px"><div style="color:var(--ok)">${ico("check","i")}</div><h2 style="margin:6px 0">Venta registrada</h2>
+        <div class="sub2">Ticket ${esc(r.n_ticket)}</div><div style="font-size:30px;font-weight:800;margin:12px 0">${money(r.total)}</div>
+        ${fp === "01" ? `<div style="font-size:18px">Cambio: <b>${money(r.cambio)}</b></div>` : ""}<button class="btn pri lg" style="margin-top:18px" data-close>Nueva venta</button></div>`);
+      renderPOS();
+    } catch (e) { $("#cErr").textContent = e.message; btn.disabled = false; }
+  };
+}
+
+// ======================================================================= Productos
+let prodF = { q: "", filtro: "todos", pagina: 1 };
+PAGES.productos = async () => {
+  $("#page").innerHTML = header("box", "Lista de Productos", "Consulta, edita y controla tus productos", ["Productos"],
+    `<button class="btn ghost-pri" id="xExcel">${ico("file")} Exportar Excel</button><a class="btn pri" href="#/producto-nuevo">${ico("plus")} Agregar Producto</a>`) +
+    `<div class="card"><div class="filters"><div style="flex:3"><label class="f" for="fq">Buscar</label><input class="in" id="fq" placeholder="Nombre, código o marca…" value="${esc(prodF.q)}"></div>
+     <div><label class="f">Mostrar</label><div class="chips" id="fch">${[["todos","Activos"],["bajos","Bajo mínimo"],["agotados","Agotados"],["inactivos","Inactivos"]].map(f => `<button class="chip ${prodF.filtro === f[0] ? "on" : ""}" data-f="${f[0]}">${f[1]}</button>`).join("")}</div></div></div>
+     <div id="plist">${loading()}</div></div>`;
+  let tq; $("#fq").oninput = e => { clearTimeout(tq); tq = setTimeout(() => { prodF.q = e.target.value; prodF.pagina = 1; cargarProductos(); }, 300); };
+  $$("#fch .chip").forEach(b => b.onclick = () => { prodF.filtro = b.dataset.f; prodF.pagina = 1; $$("#fch .chip").forEach(x => x.classList.toggle("on", x === b)); cargarProductos(); });
+  $("#xExcel").onclick = exportarProductos;
+  await cargarProductos();
+};
+async function cargarProductos() {
+  const vig = ultimo("productos"); const r = await api(`productos?q=${encodeURIComponent(prodF.q)}&filtro=${prodF.filtro}&pagina=${prodF.pagina}`); if (!vig()) return;
+  const pags = Math.max(1, Math.ceil(r.total / r.por_pagina));
+  $("#plist").innerHTML = (r.items.length ? `<div class="tw"><table class="t"><thead><tr><th>Foto</th><th>Código de barras</th><th>Nombre</th><th class="num">Existencia</th><th class="num">Inv. mín.</th><th class="num">P. compra</th><th class="num">P. venta</th><th>Departamento</th><th>Estado</th></tr></thead><tbody>
+    ${r.items.map(p => { const st = !p.is_inventory ? ["soft","Sin inventario"] : p.existencia <= 0 ? ["soft-bad","Agotado"] : p.inv_min > 0 && p.existencia <= p.inv_min ? ["soft-warn","Bajo mínimo"] : ["soft-ok","Disponible"];
+      return `<tr class="clk" data-ps="${esc(p.uuid_producto_sucursal)}"><td style="padding:6px 12px">${thumb(p)}</td><td>${esc(p.cbarras)}</td><td><span class="lnk">${esc(p.nombre_producto)}</span>${p.marca ? `<div class="hint">${esc(p.marca)}</div>` : ""}</td>
+      <td class="num">${qty(p.existencia)} ${esc(p.clave_unidad)}</td><td class="num">${qty(p.inv_min)}</td><td class="num">${money(p.precio_compra)}</td><td class="num"><b>${money(p.precio_venta)}</b></td>
+      <td>${esc(p.departamento || "")}</td><td><span class="bdg ${st[0]}">${st[1]}</span>${p.is_active ? "" : ' <span class="bdg soft">Inactivo</span>'}</td></tr>`; }).join("")}</tbody></table></div>` : vacio()) +
+    `<div class="tf"><span>Mostrando ${r.items.length ? (r.pagina-1)*r.por_pagina+1 : 0} a ${(r.pagina-1)*r.por_pagina + r.items.length} de <b>${qty(r.total)}</b> productos</span>
+     <span class="chips"><button class="btn" id="pgA" ${r.pagina <= 1 ? "disabled" : ""} aria-label="Anterior">${ico("left")}</button><span style="align-self:center;padding:0 8px;font-weight:600">Página ${r.pagina} de ${pags}</span><button class="btn" id="pgS" ${r.pagina >= pags ? "disabled" : ""} aria-label="Siguiente">${ico("chev")}</button></span></div>`;
+  cargarFotos($("#plist"));
+  $$("#plist tr.clk").forEach(tr => tr.onclick = () => location.hash = "#/producto/" + encodeURIComponent(tr.dataset.ps));
+  const a = $("#pgA"), s = $("#pgS");
+  if (a) a.onclick = () => { prodF.pagina--; cargarProductos(); };
+  if (s) s.onclick = () => { prodF.pagina++; cargarProductos(); };
+}
+async function exportarProductos() {
+  toast("Preparando archivo…");
+  const filas = [["Codigo","Nombre","Existencia","Inv. minimo","Inv. maximo","Precio compra","Precio venta","IVA %","Unidad","Departamento","Categoria","Proveedor","Marca","Activo"]];
+  for (let pg = 1; ; pg++) {
+    const r = await api(`productos?q=${encodeURIComponent(prodF.q)}&filtro=${prodF.filtro}&pagina=${pg}`);
+    r.items.forEach(p => filas.push([p.cbarras, p.nombre_producto, p.existencia, p.inv_min, p.inv_max, p.precio_compra, p.precio_venta, p.tipo_factor_iva === "Tasa" ? p.tasa_cuota_iva : 0, p.clave_unidad, p.departamento, p.categoria, p.proveedor, p.marca, p.is_active ? "SI" : "NO"]));
+    if (pg * r.por_pagina >= r.total) break;
+  }
+  descargarCSV("productos_" + hoy() + ".csv", filas);
+}
+
+const IEPS = [0, 3, 6, 7, 8, 9, 25, 26.5, 30, 30.4, 50, 53, 160];
+async function formProducto(p) {
+  const c = await catalogos(), nuevo = !p;
+  p = p || { cbarras: "", nombre_producto: "", existencia: "", inv_min: 5, inv_max: 0, clave_unidad: "H87", codigo_sat: "01010101", precio_compra: 0, precio_venta: "", tipo_factor_iva: "N/A", tasa_cuota_iva: 0, tipo_factor_ieps: "N/A", tasa_cuota_ieps: 0, impuesto_incluido: 1, uuid_departamento: (c.departamentos[0] || {}).uuid, uuid_categoria: "", uuid_proveedor: (c.proveedores[0] || {}).uuid, marca: "", modelo: "", color: "", tamano: "", descripcion_producto: "" };
+  const opt = (arr, sel, k = "uuid") => arr.map(x => `<option value="${esc(x[k])}" ${x[k] === sel ? "selected" : ""}>${esc(x.nombre)}</option>`).join("");
+  const ivaSel = p.tipo_factor_iva === "Tasa" ? +p.tasa_cuota_iva : 0, iepsSel = p.tipo_factor_ieps === "Tasa" ? +p.tasa_cuota_ieps : 0;
+  $("#page").innerHTML = header(nuevo ? "plus" : "box", nuevo ? "Agregar Producto" : "Editar Producto", nuevo ? "Completa la información del producto" : p.cbarras + " · cambios directos en Akasia", ["Producto", nuevo ? "Agregar Producto" : "Editar"],
+      `${nuevo || !p.uuid_producto_sucursal ? "" : `<a class="btn" href="#/kardex/${encodeURIComponent(p.uuid_producto_sucursal)}">${ico("list")} Kardex</a>`}<button class="btn danger" id="fDesc">${ico("trash")} Descartar</button><button class="btn pri" id="fSave">${ico("check")} ${nuevo ? "Agregar Producto" : "Guardar cambios"}</button>`) + `
+    <div class="g" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start" id="fGrid">
+      <div class="card pad"><h3 style="margin:0 0 14px;font-size:14px">Información Básica</h3>
+        <label class="f">Imagen del Producto</label>
+        <div class="foto" id="fFoto" role="button" tabindex="0" aria-label="Seleccionar imagen del producto"><div>Arrastra y suelta una imagen aquí o<br><span class="btn ghost-pri" style="margin-top:8px">Seleccionar archivo</span></div></div>
+        <input type="file" id="fFile" accept="image/*" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 14px"><span class="hint">Formatos: JPG, JPEG, PNG. Se reduce automáticamente (máx. 1 MB). Se ve también en Akasia.</span>
+          <button class="btn danger hidden" id="fQuitar" type="button">${ico("trash")} Quitar foto</button></div>
+        <div class="g g2">
+          <div class="full-sm" style="grid-column:1/-1"><label class="f" for="fcb">Código de Barras *</label><div class="row-in"><input class="in" id="fcb" maxlength="30" value="${esc(String(p.cbarras).trim())}"><button class="btn" id="fGen" type="button" title="Generar código EAN-13" aria-label="Generar código">${ico("barcode")}</button></div></div>
+          <div style="grid-column:1/-1"><label class="f" for="fn">Nombre del Producto *</label><input class="in" id="fn" maxlength="500" value="${esc(p.nombre_producto)}" placeholder="Nombre del producto…"></div>
+        </div>
+        <div class="g g3" style="margin-top:12px">
+          <div><label class="f" for="fex">Existencia ${nuevo ? "*" : ""}</label><input class="in" id="fex" inputmode="decimal" value="${p.existencia}" placeholder="Ej. 10" ${nuevo ? "" : "readonly"}>${nuevo ? "" : '<div class="hint">Se cambia con entradas, salidas o inventario</div>'}</div>
+          <div><label class="f" for="fmin">Inv. mínimo</label><input class="in" id="fmin" inputmode="decimal" value="${p.inv_min}"></div>
+          <div><label class="f" for="fmax">Inv. máximo</label><input class="in" id="fmax" inputmode="decimal" value="${p.inv_max}"></div>
+          <div><label class="f" for="fun">Clave unidad</label><select class="in" id="fun">${opt(c.unidades, p.clave_unidad, "clave")}</select></div>
+          <div><label class="f" for="fsat">Código SAT</label><input class="in" id="fsat" maxlength="20" value="${esc(p.codigo_sat)}"></div>
+          <div></div>
+          <div><label class="f" for="fdep">Departamento</label><select class="in" id="fdep">${opt(c.departamentos, p.uuid_departamento)}</select></div>
+          <div><label class="f" for="fcat">Categoría</label><select class="in" id="fcat"></select></div>
+          <div><label class="f" for="fprov">Proveedor</label><select class="in" id="fprov">${opt(c.proveedores, p.uuid_proveedor)}</select></div>
+        </div>
+        <div class="g g4" style="margin-top:12px">
+          <div><label class="f" for="fmar">Marca <span class="hint">(opcional)</span></label><input class="in" id="fmar" maxlength="150" value="${esc(p.marca || "")}" placeholder="Ej. Nike, Samsung"></div>
+          <div><label class="f" for="fmod">Modelo <span class="hint">(opcional)</span></label><input class="in" id="fmod" maxlength="150" value="${esc(p.modelo || "")}"></div>
+          <div><label class="f" for="fcol">Color <span class="hint">(opcional)</span></label><input class="in" id="fcol" maxlength="50" value="${esc(p.color || "")}"></div>
+          <div><label class="f" for="ftam">Tamaño <span class="hint">(opcional)</span></label><input class="in" id="ftam" maxlength="50" value="${esc(p.tamano || "")}"></div>
+        </div>
+        <div style="margin-top:12px"><label class="f" for="fdesc">Descripción (opc.)</label><textarea class="in" id="fdesc" maxlength="255" placeholder="Descripción del producto…">${esc(p.descripcion_producto || "")}</textarea></div>
+        ${nuevo ? "" : `<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="fact" ${p.is_active ? "checked" : ""}> Producto activo (visible en el punto de venta)</label>`}
+      </div>
+      <div class="g">
+        <div class="card pad"><h3 style="margin:0 0 14px;font-size:14px">Precios</h3>
+          <div class="g g2">
+            <div><label class="f" for="fiva">Tipo de IVA</label><select class="in" id="fiva"><option value="0">N/A</option><option value="16" ${ivaSel === 16 ? "selected" : ""}>16%</option><option value="8" ${ivaSel === 8 ? "selected" : ""}>8% (frontera)</option></select></div>
+            <div><label class="f">IVA</label><input class="in" id="fivam" readonly></div>
+            <div><label class="f" for="fieps">Tipo de IEPS</label><select class="in" id="fieps">${IEPS.map(v => `<option value="${v}" ${v === iepsSel ? "selected" : ""}>${v ? v + "%" : "N/A"}</option>`).join("")}</select></div>
+            <div><label class="f">IEPS</label><input class="in" id="fiepsm" readonly></div>
+            <div><label class="f" for="fpc">Precio de compra *</label><input class="in" id="fpc" inputmode="decimal" value="${p.precio_compra}"></div>
+            <div><label class="f" for="fpv">Precio de venta *</label><input class="in" id="fpv" inputmode="decimal" value="${p.precio_venta}"></div>
+            <label style="display:flex;gap:8px;align-items:center;font-size:12px"><input type="checkbox" id="fii" ${p.impuesto_incluido ? "checked" : ""}> Precio con impuestos incluidos</label>
+            <div><label class="f" for="fgan">Ganancia %</label><input class="in" id="fgan" inputmode="decimal"></div>
+          </div>
+          <div class="hint" id="fneto" style="margin-top:8px"></div>
+        </div>
+        ${nuevo ? "" : `<div class="card pad"><h3 style="margin:0 0 10px;font-size:14px">Inventario</h3>
+          <div class="g g2"><div><label class="f" for="mt">Movimiento</label><select class="in" id="mt"><option value="entrada">Entrada (+)</option><option value="salida">Salida (−)</option><option value="ajuste">Ajuste a conteo físico</option></select></div>
+          <div><label class="f" for="mc">Cantidad</label><input class="in" id="mc" inputmode="decimal"></div></div>
+          <button class="btn pri" id="mApl" style="width:100%;margin-top:10px">Aplicar movimiento</button>
+          <div style="margin-top:12px" id="movs">${loading()}</div></div>`}
+        <div class="err-t" id="fErr"></div>
+      </div>
+    </div>`;
+  if (innerWidth < 900) $("#fGrid").style.gridTemplateColumns = "1fr";
+  // foto: undefined = sin cambios, "" = quitar, "data:..." = nueva
+  let fotoNueva;
+  const verFoto = url => { $("#fFoto").innerHTML = url ? `<img src="${url}" alt="Foto del producto">` : `<div>Arrastra y suelta una imagen aquí o<br><span class="btn ghost-pri" style="margin-top:8px">Seleccionar archivo</span></div>`; $("#fQuitar").classList.toggle("hidden", !url); };
+  const tomarFoto = async file => { try { fotoNueva = await reducirImagen(file); verFoto(fotoNueva); toast("Foto lista: se guarda al presionar " + (nuevo ? "Agregar Producto" : "Guardar cambios")); } catch (e) { toast(e.message, true); } };
+  $("#fFoto").onclick = () => $("#fFile").click();
+  $("#fFoto").onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); $("#fFile").click(); } };
+  $("#fFile").onchange = e => { if (e.target.files[0]) tomarFoto(e.target.files[0]); e.target.value = ""; };
+  $("#fFoto").ondragover = e => { e.preventDefault(); $("#fFoto").classList.add("drag"); };
+  $("#fFoto").ondragleave = () => $("#fFoto").classList.remove("drag");
+  $("#fFoto").ondrop = e => { e.preventDefault(); $("#fFoto").classList.remove("drag"); if (e.dataTransfer.files[0]) tomarFoto(e.dataTransfer.files[0]); };
+  $("#fQuitar").onclick = () => { fotoNueva = ""; verFoto(null); };
+  if (!nuevo && p.tiene_imagen) { fotoCache.delete(p.uuid_producto_sucursal); urlFoto(p.uuid_producto_sucursal).then(u => { if (fotoNueva === undefined) verFoto(u); }); }
+  const guardarFoto = async ps => { if (fotoNueva !== undefined) { await api(`productos/${encodeURIComponent(ps)}/imagen`, { imagen: fotoNueva }); fotoCache.delete(ps); } };
+  const fillCat = () => { const dep = $("#fdep").value; const cats = c.categorias.filter(x => x.uuid_departamento === dep); $("#fcat").innerHTML = opt(cats.length ? cats : c.categorias, p.uuid_categoria); };
+  fillCat(); $("#fdep").onchange = fillCat;
+  const num = id => parseFloat(($(id).value || "0").replace(",", ".")) || 0;
+  const recalc = (desde) => {
+    const iva = num("#fiva") / 100, ieps = num("#fieps") / 100, pc = num("#fpc"), incl = $("#fii").checked;
+    if (desde === "gan" && pc > 0) { const pvBase = pc * (1 + num("#fgan") / 100); $("#fpv").value = (incl ? pvBase * (1 + ieps) * (1 + iva) : pvBase).toFixed(2); }
+    const pv = num("#fpv"), base = incl ? pv / ((1 + ieps) * (1 + iva)) : pv, iepsM = base * ieps, ivaM = (base + iepsM) * iva;
+    $("#fivam").value = money(ivaM); $("#fiepsm").value = money(iepsM);
+    if (desde !== "gan") $("#fgan").value = pc > 0 ? ((base / pc - 1) * 100).toFixed(1) : "";
+    $("#fneto").textContent = `Precio al público: ${money(base + iepsM + ivaM)} · sin impuestos: ${money(base)} · ganancia por pieza: ${money(base + iepsM + ivaM - pc)}`;
+  };
+  ["#fpv", "#fpc", "#fiva", "#fieps", "#fii"].forEach(id => $(id).addEventListener("input", () => recalc()));
+  $("#fgan").addEventListener("input", () => recalc("gan"));
+  recalc();
+  $("#fGen").onclick = () => { let s = "2" + Array.from({length: 11}, () => Math.floor(Math.random() * 10)).join(""); let sum = 0; [...s].forEach((d, i) => sum += +d * (i % 2 ? 3 : 1)); $("#fcb").value = s + ((10 - sum % 10) % 10); };
+  $("#fDesc").onclick = () => history.length > 1 ? history.back() : (location.hash = "#/productos");
+  $("#fSave").onclick = async () => {
+    const b = { nombre: $("#fn").value, inv_min: $("#fmin").value, inv_max: $("#fmax").value, iva: $("#fiva").value, ieps: $("#fieps").value, impuesto_incluido: $("#fii").checked,
+      uuid_departamento: $("#fdep").value, uuid_categoria: $("#fcat").value, uuid_proveedor: $("#fprov").value, marca: $("#fmar").value, modelo: $("#fmod").value, color: $("#fcol").value, tamano: $("#ftam").value, descripcion: $("#fdesc").value };
+    $("#fSave").disabled = true; $("#fErr").textContent = "";
+    try {
+      if (nuevo) {
+        Object.assign(b, { cbarras: $("#fcb").value, existencia: $("#fex").value, precio_venta: $("#fpv").value, precio_compra: $("#fpc").value, clave_unidad: $("#fun").value, codigo_sat: $("#fsat").value });
+        const r = await api("productos", b);
+        try { await guardarFoto(r.uuid_producto_sucursal); } catch (e) { toast("Producto agregado, pero la foto no se guardó: " + e.message, true); }
+        toast("Producto agregado"); location.hash = "#/producto/" + encodeURIComponent(r.uuid_producto_sucursal);
+      } else {
+        const ps = encodeURIComponent(p.uuid_producto_sucursal);
+        Object.assign(b, { activo: $("#fact").checked, cbarras: $("#fcb").value, clave_unidad: $("#fun").value, codigo_sat: $("#fsat").value });
+        await api(`productos/${ps}/datos`, b);
+        if (num("#fpv") !== +p.precio_venta || num("#fpc") !== +p.precio_compra) await api(`productos/${ps}/precio`, { precio_venta: $("#fpv").value, precio_compra: $("#fpc").value });
+        await guardarFoto(p.uuid_producto_sucursal);
+        toast("Cambios guardados"); route();
+      }
+    } catch (e) { $("#fErr").textContent = e.message; toast(e.message, true); $("#fSave").disabled = false; }
+  };
+  if (!nuevo) {
+    const ps = encodeURIComponent(p.uuid_producto_sucursal);
+    $("#mApl").onclick = async () => { try { const r = await api(`productos/${ps}/existencia`, { tipo: $("#mt").value, cantidad: $("#mc").value }); toast("Existencia actual: " + qty(r.existencia)); route(); } catch (e) { toast(e.message, true); } };
+    api("movimientos/" + ps).then(m => $("#movs").innerHTML = m.length ? `<div class="tw"><table class="t" style="min-width:0"><thead><tr><th>Movimiento</th><th>Fecha</th><th class="num">Cant.</th></tr></thead><tbody>${m.slice(0, 12).map(x => `<tr><td>${esc(x.tipo)}<div class="hint">${esc(x.usuario)}</div></td><td>${fDT(x.fecha)}</td><td class="num">${qty(x.cantidad)}</td></tr>`).join("")}</tbody></table></div>` : vacio("Sin movimientos", "")).catch(() => {});
+  }
+}
+PAGES["producto-nuevo"] = () => formProducto(null);
+PAGES.producto = async ps => formProducto(await api("productos/" + encodeURIComponent(ps)));
+
+// ======================================================================= Mercancía
+PAGES.movimientos = async () => {
+  const rows = await api("movimientos");
+  $("#page").innerHTML = header("box", "Lista de Movimientos de Mercancía", "Consulta las entradas, salidas, ajustes y ventas que mueven tu inventario", ["Lista de Movimientos de Mercancía"],
+    `<button class="btn ghost-pri" id="mx">${ico("down")} Descargar Excel</button><a class="btn" href="#/entrada">${ico("plus")} Nueva entrada</a><a class="btn" href="#/salida">Nueva salida</a>`) +
+    `<div class="card"><div class="filters"><div><label class="f" for="mtipo">Tipo de movimiento</label><select class="in" id="mtipo"><option value="">Todos</option>${[...new Set(rows.map(r => r.tipo))].map(t => `<option>${esc(t)}</option>`).join("")}</select></div>
+    <div style="flex:2"><label class="f" for="mq">Buscar producto</label><input class="in" id="mq" placeholder="Nombre o código…"></div></div><div id="mlist"></div></div>`;
+  const pintar = () => {
+    const t = $("#mtipo").value, q = $("#mq").value.toUpperCase(), f = rows.filter(r => (!t || r.tipo === t) && (!q || (r.nombre_producto || "").toUpperCase().includes(q) || (r.cbarras || "").includes(q)));
+    $("#mlist").innerHTML = f.length ? `<div class="tw"><table class="t"><thead><tr><th>Fecha</th><th>Producto</th><th>Tipo de movimiento</th><th class="num">Cantidad</th><th>Usuario</th></tr></thead><tbody>${f.map(r =>
+      `<tr><td>${fDT(r.fecha)}</td><td><b>${esc(r.nombre_producto)}</b><div class="hint">${esc(r.cbarras)}</div></td><td><span class="bdg ${/ENTRADA|INICIAL/.test(r.tipo) ? "soft-ok" : /SALIDA|VENTA/.test(r.tipo) ? "soft-bad" : "soft-warn"}">${esc(r.tipo)}</span></td><td class="num">${qty(r.cantidad)}</td><td>${esc(r.usuario)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="tf">Mostrando ${f.length} de los últimos ${rows.length} movimientos</div>` : vacio();
+  };
+  $("#mtipo").onchange = pintar; $("#mq").oninput = pintar; pintar();
+  $("#mx").onclick = () => descargarCSV("movimientos_" + hoy() + ".csv", [["Fecha","Producto","Codigo","Tipo","Cantidad","Usuario"], ...rows.map(r => [r.fecha, r.nombre_producto, r.cbarras, r.tipo, r.cantidad, r.usuario])]);
+};
+function paginaMercancia(tipo) {
+  const lista = [];
+  $("#page").innerHTML = header(tipo === "entrada" ? "down" : "truck", tipo === "entrada" ? "Entrada de Mercancía" : "Salida de Mercancía", tipo === "entrada" ? "Registra la mercancía que llega a tu sucursal" : "Registra mermas, consumo interno o salidas de mercancía", ["Mercancía", tipo === "entrada" ? "Entrada" : "Salida"],
+    `<button class="btn danger" id="eBorrar">${ico("trash")} Borrar</button><button class="btn pri" id="eSave">${ico("check")} Guardar</button>`) +
+    `<div class="g" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start" id="eGrid"><div class="card"><div class="pad" style="padding-bottom:10px"><div class="row-in"><input class="in" id="eq" placeholder="Buscar producto por nombre o código…" autocomplete="off"><button class="btn" id="eb" aria-label="Buscar">${ico("search")}</button></div></div>
+    <div class="res" id="eres"></div><div id="elist"></div></div>
+    <div class="card pad"><h3 style="margin:0 0 12px;font-size:14px">Información de ${tipo}</h3>
+    <label class="f" for="efecha">Fecha de ${tipo}</label><input type="date" class="in" id="efecha" value="${hoy()}" max="${hoy()}" min="${(() => { const d = new Date(); d.setFullYear(d.getFullYear() - 1); return ymd(d); })()}">
+    <label class="f" for="enota" style="margin-top:10px">Nota / referencia</label><input class="in" id="enota" maxlength="120" placeholder="${tipo === "entrada" ? "Factura, proveedor…" : "Motivo de la salida…"}">
+    <div class="tot" style="padding:12px 0 0"><div class="ln"><span>Productos</span><span id="eNp">0</span></div><div class="ln"><span>Unidades</span><span id="eNu">0</span></div>
+    <div class="ln" style="color:var(--ink);font-weight:800"><span>${tipo === "entrada" ? "Total a costo" : "Valor a costo"}</span><span id="eTot">$0.00</span></div></div>
+    <div class="err-t" id="eErr"></div></div></div>`;
+  if (innerWidth < 900) $("#eGrid").style.gridTemplateColumns = "1fr";
+  const pintar = () => {
+    $("#elist").innerHTML = lista.length ? `<div class="tw"><table class="t"><thead><tr><th>Producto</th><th class="num">Existencia</th><th>Cantidad</th>${tipo === "entrada" ? "<th>Costo unitario</th>" : ""}<th></th></tr></thead><tbody>${lista.map((x, i) =>
+      `<tr><td><b>${esc(x.p.nombre_producto)}</b><div class="hint">${esc(x.p.cbarras)}</div></td><td class="num">${qty(x.p.existencia)}</td><td><input class="in" style="width:100px" inputmode="decimal" data-c="${i}" value="${x.cant}"></td>
+      ${tipo === "entrada" ? `<td><input class="in" style="width:110px" inputmode="decimal" data-k="${i}" value="${x.costo}"></td>` : ""}<td><button class="ib" data-d="${i}" aria-label="Quitar">${ico("trash")}</button></td></tr>`).join("")}</tbody></table></div>`
+      : vacio("No hay productos agregados aún", "Agrega productos para comenzar");
+    $$("#elist [data-c]").forEach(inp => inp.oninput = () => { lista[+inp.dataset.c].cant = inp.value; totales(); });
+    $$("#elist [data-k]").forEach(inp => inp.oninput = () => { lista[+inp.dataset.k].costo = inp.value; totales(); });
+    $$("#elist [data-d]").forEach(b => b.onclick = () => { lista.splice(+b.dataset.d, 1); pintar(); });
+    totales();
+  };
+  const n = v => parseFloat(String(v).replace(",", ".")) || 0;
+  const totales = () => {
+    $("#eNp").textContent = lista.length;
+    $("#eNu").textContent = qty(lista.reduce((a, x) => a + n(x.cant), 0));
+    $("#eTot").textContent = money(lista.reduce((a, x) => a + n(x.cant) * (tipo === "entrada" && n(x.costo) > 0 ? n(x.costo) : x.p.precio_compra), 0));
+  };
+  const buscar = async (enter) => {
+    const q = $("#eq").value.trim(); if (!q) { $("#eres").innerHTML = ""; return; }
+    const vig = ultimo("busca"); const r = await api("productos?q=" + encodeURIComponent(q)); if (!vig()) return; const ex = r.items.find(p => p.cbarras.toUpperCase() === q.toUpperCase());
+    const add = p => { if (!lista.some(x => x.p.uuid_producto_sucursal === p.uuid_producto_sucursal)) lista.push({ p, cant: 1, costo: p.precio_compra }); $("#eq").value = ""; $("#eres").innerHTML = ""; pintar(); $("#eq").focus(); };
+    if (enter && (ex || r.items.length === 1)) return add(ex || r.items[0]);
+    $("#eres").innerHTML = r.items.slice(0, 20).map((p, i) => `<div class="it" data-i="${i}"><div style="flex:1"><b>${esc(p.nombre_producto)}</b><div class="hint">${esc(p.cbarras)} · existencia ${qty(p.existencia)}</div></div></div>`).join("") || vacio("Sin resultados", "");
+    $$("#eres .it").forEach(el => el.onclick = () => add(r.items[+el.dataset.i]));
+  };
+  let tq; $("#eq").oninput = () => { clearTimeout(tq); tq = setTimeout(buscar, 250); };
+  $("#eq").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); buscar(true); } };
+  $("#eb").onclick = () => buscar(true);
+  $("#eBorrar").onclick = () => { lista.length = 0; pintar(); };
+  $("#eSave").onclick = async () => {
+    if (!lista.length) return toast("Agrega al menos un producto", true);
+    const malos = lista.filter(x => !(n(x.cant) > 0));
+    if (malos.length) return toast("Revisa la cantidad de: " + malos.map(x => x.p.nombre_producto).join(", "), true);
+    if (!$("#efecha").value) return toast("Selecciona la fecha", true);
+    if (!await confirmar("Confirmar " + tipo, `Se ${tipo === "entrada" ? "sumarán" : "restarán"} ${$("#eNu").textContent} unidades de ${lista.length} productos en Akasia con fecha ${fLarga($("#efecha").value)}.`)) return;
+    try { const r = await api("mercancia", { tipo, fecha: $("#efecha").value, nota: $("#enota").value, items: lista.map(x => ({ uuid_producto_sucursal: x.p.uuid_producto_sucursal, cantidad: x.cant, costo: x.costo })) });
+      toast(`${tipo === "entrada" ? "Entrada" : "Salida"} guardada: ${r.productos} productos, ${qty(r.unidades)} unidades`); location.hash = "#/movimientos"; }
+    catch (e) { $("#eErr").textContent = e.message; }
+  };
+  pintar(); $("#eq").focus();
+}
+PAGES.entrada = () => paginaMercancia("entrada");
+PAGES.salida = () => paginaMercancia("salida");
+
+// ======================================================================= Ventas
+let venF = { desde: hoy(), hasta: hoy() };
+async function detalleVenta(uuid) {
+  const d = await api("ventas/" + encodeURIComponent(uuid)), v = d.venta;
+  openModal(`<div class="mh"><h3>Ticket #${esc(v.n_ticket)}</h3><button class="ib" data-close aria-label="Cerrar">${ico("x")}</button></div><div class="mc">
+    <div class="g g2" style="margin-bottom:12px"><div><span class="hint">Fecha</span><div>${fDT(v.f_alta)}</div></div><div><span class="hint">Cliente</span><div>${esc(v.cliente)}</div></div>
+    <div><span class="hint">Vendedor</span><div>${esc(v.vendedor || "")}</div></div><div><span class="hint">Forma de pago</span><div>${esc(v.forma)}</div></div></div>
+    <div class="tw"><table class="t" style="min-width:0"><thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">P. unit.</th><th class="num">Total</th></tr></thead><tbody>
+    ${d.partidas.map(p => `<tr><td>${esc(p.nombre_producto)}<div class="hint">${esc(p.cbarras)}</div></td><td class="num">${qty(p.cantidad)}</td><td class="num">${money(p.total / (p.cantidad || 1))}</td><td class="num">${money(p.total)}</td></tr>`).join("")}</tbody></table></div>
+    <div class="tot" style="padding:12px 0 0"><div class="ln"><span>Subtotal</span><span>${money(v.subtotal)}</span></div><div class="ln"><span>IVA</span><span>${money(v.iva)}</span></div>
+    ${v.ieps ? `<div class="ln"><span>IEPS</span><span>${money(v.ieps)}</span></div>` : ""}<div class="ln" style="color:var(--ink);font-weight:800;font-size:16px"><span>Total</span><span>${money(v.total)}</span></div>
+    <div class="ln"><span>Recibió / cambio</span><span>${money(v.monto_recibido)} / ${money(v.monto_cambio)}</span></div></div></div>`, true);
+}
+PAGES.ventas = async () => {
+  $("#page").innerHTML = header("bag", "Ventas", "Tickets registrados en la sucursal", ["Ventas"]) +
+    `<div class="card"><div class="filters"><div><label class="f" for="vd1">Fecha inicio</label><input type="date" class="in" id="vd1" value="${venF.desde}"></div><div><label class="f" for="vd2">Fecha fin</label><input type="date" class="in" id="vd2" value="${venF.hasta}"></div></div><div id="vlist">${loading()}</div></div>`;
+  const cargar = async () => {
+    venF = { desde: $("#vd1").value, hasta: $("#vd2").value };
+    const vig = ultimo("ventas"); const rows = await api(`ventas?desde=${venF.desde}&hasta=${venF.hasta}`); if (!vig()) return; const tot = rows.filter(v => v.is_active).reduce((a, v) => a + v.total, 0);
+    $("#vlist").innerHTML = rows.length ? `<div class="tw"><table class="t"><thead><tr><th>No. Ticket</th><th>Fecha y hora</th><th>Cliente</th><th>Forma de pago</th><th class="num">Artículos</th><th class="num">Total</th><th>Vendedor</th><th>Estado</th></tr></thead><tbody>
+      ${rows.map(v => `<tr class="clk" data-u="${esc(v.uuid_venta)}"><td><span class="lnk">${ico("eye")} ${esc(v.n_ticket)}</span></td><td>${fLarga(v.f_alta)}<div class="hint">${fHora(v.f_alta)}</div></td><td>${esc(v.cliente)}</td><td>${esc(v.forma)}</td><td class="num">${qty(v.articulos)}</td><td class="num"><b>${money(v.total)}</b></td><td>${esc(v.vendedor || "")}</td>
+      <td><span class="bdg ${v.is_active ? (v.is_paid ? "green" : "soft-warn") : "soft-bad"}">${v.is_active ? (v.is_paid ? "Activo" : "Pendiente") : "Cancelada"}</span></td></tr>`).join("")}</tbody></table></div>
+      <div class="tf"><span>Mostrando <b>${rows.length}</b> ventas</span><b style="color:var(--ink)">Total: ${money(tot)}</b></div>` : vacio();
+    $$("#vlist tr.clk").forEach(tr => tr.onclick = () => detalleVenta(tr.dataset.u).catch(e => toast(e.message, true)));
+  };
+  $("#vd1").onchange = $("#vd2").onchange = () => cargar().catch(e => toast(e.message, true));
+  await cargar();
+};
+async function detalleCotizacion(uuid) {
+  const d = await api("cotizaciones/" + encodeURIComponent(uuid)), q = d.cotizacion;
+  openModal(`<div class="mh"><h3>Cotización ${esc(q.folio)}</h3><button class="ib" data-close aria-label="Cerrar">${ico("x")}</button></div><div class="mc">
+    <div class="g g2" style="margin-bottom:12px"><div><span class="hint">Cliente</span><div>${esc(q.cliente)}</div></div><div><span class="hint">Creada</span><div>${fDT(q.f_alta)}</div></div>
+    <div><span class="hint">Vence</span><div>${fLarga(q.fecha_vencimiento)}</div></div><div><span class="hint">Pago</span><div>${esc(q.metodo_pago || q.forma_pago || "—")}</div></div></div>
+    ${d.partidas.length ? `<div class="tw"><table class="t" style="min-width:0"><thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">P. unit.</th><th class="num">Total</th></tr></thead><tbody>${d.partidas.map(p =>
+      `<tr><td>${esc(p.nombre_producto)}<div class="hint">${esc(p.cbarras)}</div></td><td class="num">${qty(p.cantidad)}</td><td class="num">${money(p.precio_unitario)}</td><td class="num">${p.total != null ? money(p.total) : money((+p.precio_unitario || 0) * (+p.cantidad || 0))}</td></tr>`).join("")}</tbody></table></div>`
+      : '<div class="hint">La cotización no trae el detalle de productos en un formato legible.</div>'}
+    <div class="tot" style="padding:12px 0 0"><div class="ln"><span>Subtotal</span><span>${money(q.subtotal)}</span></div><div class="ln"><span>IVA</span><span>${money(q.iva)}</span></div>
+    <div class="ln" style="color:var(--ink);font-weight:800;font-size:16px"><span>Total</span><span>${money(q.total)}</span></div></div>
+    ${q.vComentarios ? `<div class="hint">${esc(q.vComentarios)}</div>` : ""}</div>`, true);
+}
+PAGES.cotizaciones = async () => {
+  const rows = await api("cotizaciones");
+  $("#page").innerHTML = header("file", "Cotizaciones", rows.length + " cotizaciones registradas", ["Cotizaciones"]) +
+    `<div class="card"><div class="filters"><div><label class="f" for="cq">Buscar</label><input class="in" id="cq" placeholder="Buscar por folio, nombre del cliente…"></div></div><div id="clist"></div></div>`;
+  const pintar = () => { const q = $("#cq").value.toUpperCase(), f = rows.filter(r => !q || (r.folio + " " + r.cliente).toUpperCase().includes(q));
+    $("#clist").innerHTML = f.length ? `<div class="tw"><table class="t"><thead><tr><th># Folio</th><th>Fecha de creación</th><th>Fecha de vencimiento</th><th>Cliente</th><th>Método de pago</th><th class="num">Monto</th><th>Moneda</th><th>Estado</th></tr></thead><tbody>${f.map(r =>
+      `<tr class="clk" data-u="${esc(r.uuid_cotizacion)}"><td class="lnk">${ico("eye")} ${esc(r.folio)}</td><td>${fLarga(r.f_alta)}</td><td>${fLarga(r.fecha_vencimiento)}</td><td>${esc(r.cliente)}</td><td>${esc(r.metodo_pago || r.forma_pago || "")}</td><td class="num">${money(r.total)}</td><td>${esc(r.moneda || "MXN")}</td>
+      <td><span class="bdg ${!r.is_active ? "soft-bad" : String(r.fecha_vencimiento).slice(0,10) < hoy() ? "soft-warn" : "soft-ok"}">${!r.is_active ? "Cancelada" : String(r.fecha_vencimiento).slice(0,10) < hoy() ? "Vencida" : "Vigente"}</span></td></tr>`).join("")}</tbody></table></div>` : vacio("No hay cotizaciones", "Las cotizaciones se crean desde la caja de Akasia");
+    $$("#clist tr.clk").forEach(tr => tr.onclick = () => detalleCotizacion(tr.dataset.u).catch(e => toast(e.message, true))); };
+  $("#cq").oninput = pintar; pintar();
+};
+
+// ======================================================================= Cajas
+PAGES["caja-actual"] = async () => {
+  const d = await api("caja-actual");
+  const sinTurno = d.cajas.filter(c => !c.turno_abierto);
+  $("#page").innerHTML = header("card", "Caja actual", "Administra tus cajas registradoras y turnos abiertos", ["Caja actual"]) +
+    (d.turnos.length ? d.turnos.map(t => `<div class="card pad" style="margin-bottom:16px">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><h3 style="margin:0">Caja ${esc(t.caja)} · Turno ${t.idcorte_caja}</h3><span class="bdg green">Abierto</span>
+      <span class="hint" style="margin-left:auto">${esc(t.vendedor)} · desde ${fDT(t.f_abrir)}</span></div>
+      <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><span>Fondo inicial</span><b>${money(t.monto_inicial)}</b></div><div><span>Ventas</span><b class="p">${money(t.ventas)}</b></div>
+      <div><span>Tickets</span><b>${qty(t.tickets)}</b></div><div><span>Efectivo esperado en caja</span><b style="color:var(--ok)">${money(t.efectivo_esperado)}</b></div></div>
+      <div class="g g2"><div><h4 style="margin:6px 0">Ventas por forma de pago</h4>${t.formas.length ? t.formas.map(f => `<div class="tot" style="padding:0"><div class="ln"><span>${esc(f.forma)} (${f.tickets})</span><b style="color:var(--ink)">${money(f.total)}</b></div></div>`).join("") : '<div class="hint">Aún sin ventas</div>'}</div>
+      <div><h4 style="margin:6px 0">Movimientos de efectivo</h4><div class="tot" style="padding:0"><div class="ln"><span>(+) Entradas</span><span>${money(t.entradas_efectivo)}</span></div><div class="ln"><span>(+) Abonos</span><span>${money(t.abonos_efectivo)}</span></div>
+      <div class="ln"><span>(−) Salidas</span><span>${money(t.salidas_efectivo)}</span></div><div class="ln"><span>(−) Devoluciones</span><span>${money(t.devoluciones_efectivo)}</span></div></div></div></div>
+      <div class="hint" style="margin-top:10px">El corte (cierre de turno) se realiza en la caja de Akasia.</div></div>`).join("") : "") +
+    (sinTurno.length ? `<div class="card pad">${sinTurno.map(c => `<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0"><div style="flex:1"><b>Abrir turno en la caja ${esc(c.caja)}</b><div class="hint">Es necesario abrir un turno en la caja para poder realizar ventas</div></div>
+      <button class="btn pri" data-c="${esc(c.uuid_caja)}" data-n="${esc(c.caja)}">Abrir turno</button></div>`).join("")}</div>` : "");
+  $$("[data-c]").forEach(b => b.onclick = () => abrirTurnoModal(b.dataset.c, b.dataset.n, () => route()));
+};
+async function detalleTurno(uuid) {
+  const d = await api("turnos/" + encodeURIComponent(uuid)), t = d.turno;
+  const act = d.ventas.filter(v => v.is_active), tot = act.reduce((a, v) => a + v.total, 0);
+  openModal(`<div class="mh"><h3>Turno ${t.idcorte_caja} · Caja ${esc(t.caja)}</h3><span class="bdg ${t.is_closed ? "soft-ok" : "green"}" style="margin-right:8px">${t.is_closed ? "Cerrado" : "Abierto"}</span><button class="ib" data-close aria-label="Cerrar">${ico("x")}</button></div><div class="mc">
+    <div class="g g3" style="margin-bottom:12px"><div><span class="hint">Vendedor</span><div>${esc(t.vendedor)}</div></div><div><span class="hint">Apertura</span><div>${fDT(t.f_abrir)}</div></div><div><span class="hint">Cierre</span><div>${t.f_cerrar ? fDT(t.f_cerrar) : "—"}</div></div></div>
+    <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))"><div><span>Fondo inicial</span><b>${money(t.monto_inicial)}</b></div><div><span>Vendido</span><b class="p">${money(tot)}</b></div><div><span>Tickets</span><b>${act.length}</b></div>
+    ${t.is_closed ? `<div><span>Total neto (corte)</span><b>${money(t.total_neto)}</b></div><div><span>Contado</span><b>${money(t.total_ingreso_revisado)}</b></div><div><span>Diferencia</span><b style="color:${Math.abs(t.diferencia) < .005 ? "var(--ok)" : "var(--bad)"}">${money(t.diferencia)}</b></div>` : ""}</div>
+    <div class="g g2"><div><h4 style="margin:6px 0">Ventas por forma de pago</h4>${d.formas.length ? d.formas.map(f => `<div class="tot" style="padding:0"><div class="ln"><span>${esc(f.forma)} (${f.tickets})</span><b style="color:var(--ink)">${money(f.total)}</b></div></div>`).join("") : '<div class="hint">Sin ventas</div>'}</div>
+    <div><h4 style="margin:6px 0">Entradas y salidas de efectivo</h4>${d.entradas_salidas.length ? d.entradas_salidas.map(e => `<div class="tot" style="padding:0"><div class="ln"><span>${e.tipo == 1 ? "(+)" : "(−)"} ${esc(e.descripcion)}</span><span>${money(e.monto)}</span></div></div>`).join("") : '<div class="hint">Sin movimientos</div>'}</div></div>
+    <h4 style="margin:14px 0 6px">Tickets del turno</h4>${d.ventas.length ? `<div class="tw" style="max-height:280px;overflow:auto"><table class="t" style="min-width:0"><thead><tr><th>Ticket</th><th>Hora</th><th>Forma</th><th class="num">Total</th></tr></thead><tbody>${d.ventas.map(v =>
+      `<tr class="clk" data-v="${esc(v.uuid_venta)}"><td class="lnk">${esc(v.n_ticket)}</td><td>${fHora(v.f_alta)}</td><td>${esc(v.forma)}</td><td class="num">${money(v.total)}${v.is_active ? "" : ' <span class="bdg soft-bad">Cancelada</span>'}</td></tr>`).join("")}</tbody></table></div>` : '<div class="hint">Sin tickets</div>'}</div>`, true);
+  $$("#md tr[data-v]").forEach(tr => tr.onclick = () => detalleVenta(tr.dataset.v).catch(e => toast(e.message, true)));
+}
+PAGES.cortes = async () => {
+  const rows = await api("turnos");
+  const cajas = [...new Set(rows.map(r => r.caja))];
+  $("#page").innerHTML = header("clock", "Turnos históricos", "Ver y gestionar turnos cerrados", ["Turnos históricos"],
+    `<select class="in" id="cc" style="width:auto" aria-label="Caja"><option value="">TODAS LAS CAJAS</option>${cajas.map(c => `<option>${esc(c)}</option>`).join("")}</select><button class="btn ghost-pri" id="cx">${ico("down")} Descargar</button>`) +
+    `<div class="card"><div class="filters"><div><label class="f" for="cq">Buscar</label><input class="in" id="cq" placeholder="Buscar cajas o vendedor…"></div></div><div id="clist"></div></div>`;
+  const filtrar = () => { const c = $("#cc").value, q = $("#cq").value.toUpperCase(); return rows.filter(r => (!c || r.caja === c) && (!q || (r.caja + " " + r.vendedor).toUpperCase().includes(q))); };
+  const pintar = () => { const f = filtrar();
+    $("#clist").innerHTML = f.length ? `<div class="tw"><table class="t"><thead><tr><th># No. de turno</th><th>Caja</th><th>Vendedor</th><th>Apertura</th><th>Cierre</th><th class="num">Inicial</th><th class="num">Total</th><th class="num">Diferencia</th><th>Estado</th></tr></thead><tbody>${f.map(r =>
+      `<tr class="clk" data-u="${esc(r.uuid_cortecaja)}"><td class="lnk">${ico("eye")} ${r.idcorte_caja}</td><td><span class="bdg soft">${esc(r.caja)}</span></td><td>${esc(r.vendedor)}</td><td>${fDT(r.f_abrir)}</td><td>${r.f_cerrar ? fDT(r.f_cerrar) : "—"}</td><td class="num">${money(r.monto_inicial)}</td>
+      <td class="num"><b>${money(r.is_closed ? r.total_neto || r.vendido : r.vendido)}</b></td><td class="num" style="color:${Math.abs(r.diferencia) < 0.005 ? "var(--ok)" : "var(--bad)"}">${ico(Math.abs(r.diferencia) < 0.005 ? "check" : "alert")} ${money(r.diferencia)}</td>
+      <td><span class="bdg ${r.is_closed ? "soft-ok" : "green"}">${r.is_closed ? "Cerrado" : "Abierto"}</span></td></tr>`).join("")}</tbody></table></div><div class="tf">Mostrando 1 a ${f.length} de <b>${f.length}</b> cortes-cajas</div>` : vacio();
+    $$("#clist tr.clk").forEach(tr => tr.onclick = () => detalleTurno(tr.dataset.u).catch(e => toast(e.message, true))); };
+  $("#cc").onchange = pintar; $("#cq").oninput = pintar; pintar();
+  $("#cx").onclick = () => descargarCSV("cortes_" + hoy() + ".csv", [["Turno","Caja","Vendedor","Apertura","Cierre","Inicial","Vendido","Total neto","Diferencia","Estado"], ...filtrar().map(r => [r.idcorte_caja, r.caja, r.vendedor, r.f_abrir, r.f_cerrar, r.monto_inicial, r.vendido, r.total_neto, r.diferencia, r.is_closed ? "Cerrado" : "Abierto"])]);
+};
+
+// ======================================================================= Cuentas por cobrar
+PAGES.deudores = async () => {
+  const rows = await api("deudores");
+  $("#page").innerHTML = header("cal", "Clientes Deudores", "Consulta y gestiona los clientes con saldo pendiente de pago", ["Clientes Deudores"]) +
+    `<div class="card pad" style="margin-bottom:12px"><div class="row-in"><input class="in" id="dq" placeholder="Buscar por id, razón social…" aria-label="Buscar deudor"><button class="btn" id="dBtn" aria-label="Buscar">${ico("search")}</button></div></div>
+     <div class="hint" style="margin:0 0 10px 4px" id="dn"></div><div id="dlist"></div>`;
+  const pintar = () => { const q = $("#dq").value.toUpperCase(), f = rows.filter(r => !q || (r.razon_social + " #" + r.idcliente).toUpperCase().includes(q));
+    $("#dn").textContent = f.length + (f.length === 1 ? " cuenta disponible" : " cuentas disponibles");
+    $("#dlist").innerHTML = f.length ? f.map(r => `<div class="card pad clk" style="margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer;border-color:var(--pri)" data-u="${esc(r.uuid_cliente)}">
+      <div style="flex:1"><b style="font-size:16px">${esc(r.razon_social)}</b> <span class="bdg gray">Ver cliente</span><div class="chips" style="margin-top:6px"><span class="bdg soft" title="Tickets a crédito">${ico("file")} ${r.tickets}</span><span class="bdg soft-ok" title="Liquidados">${ico("check")} ${r.liquidados}</span><span class="bdg soft-bad" title="Pendientes">${ico("x")} ${r.pendientes}</span>
+      ${r.proximo_vencimiento ? `<span class="bdg ${r.proximo_vencimiento.slice(0,10) < hoy() ? "soft-bad" : "soft-warn"}">${r.proximo_vencimiento.slice(0,10) < hoy() ? "Vencido" : r.proximo_vencimiento.slice(0,10) === hoy() ? "Vence hoy" : "Vence " + fLarga(r.proximo_vencimiento)}</span>` : ""}</div></div>
+      <div class="num"><span class="hint">Saldo pendiente</span><div style="font-size:18px;font-weight:800;color:var(--pri)">${money(r.saldo)}</div></div><span class="btn pri" aria-hidden="true">${ico("eye")}</span></div>`).join("") + '<div class="hint" style="text-align:center">fin de la lista</div>'
+      : `<div class="card">${vacio("No hay clientes con saldo pendiente", "Las ventas a crédito aparecerán aquí")}</div>`;
+    $$("#dlist [data-u]").forEach(el => el.onclick = () => location.hash = "#/deudor/" + encodeURIComponent(el.dataset.u)); };
+  $("#dq").oninput = pintar; $("#dBtn").onclick = () => { pintar(); $("#dq").focus(); }; pintar();
+};
+PAGES.deudor = async u => {
+  const d = await api("deudores/" + encodeURIComponent(u)), c = d.cliente, T = d.tickets;
+  let filtro = "pend", sel = null;
+  $("#page").innerHTML = `<div class="card ph"><div class="ico">${ico("user")}</div><div><h1>${esc(c.razon_social)}</h1><div class="sub2"><span class="bdg sky">#${c.idcliente}</span> Detalle de saldo pendiente del cliente deudor</div>
+    <div class="crumb"><a href="#/inicio">Inicio</a> › <a href="#/deudores">Clientes Deudores</a> › #${c.idcliente}</div></div><div class="acts"><span class="bdg blue">${T.filter(t => !t.is_paid).length} crédito(s) activo(s)</span><a class="btn pri" href="#/estado-cuenta/${encodeURIComponent(u)}">${ico("file")} Estado de cuenta</a></div></div>
+    <div class="chips" style="margin-bottom:12px;align-items:center"><b style="margin-right:6px">Ventas a Crédito</b><button class="chip" data-f="todas">Todas las Notas (${T.length})</button><button class="chip red" data-f="pend">No Liquidadas (${T.filter(t => !t.is_paid).length})</button><button class="chip" data-f="liq">Ya Liquidadas (${T.filter(t => t.is_paid).length})</button></div>
+    <div class="g" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:start" id="dGrid"><div class="card"><div class="pad" style="border-bottom:1px solid var(--line)"><b>${ico("card")} TICKETS DE VENTA</b></div><div id="dt" class="pad"></div></div><div class="card" id="dd"></div></div>`;
+  if (innerWidth < 900) $("#dGrid").style.gridTemplateColumns = "1fr";
+  const pintar = () => {
+    $$("[data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === filtro));
+    const f = T.filter(t => filtro === "todas" || (filtro === "pend" ? !t.is_paid : t.is_paid));
+    $("#dt").innerHTML = f.length ? f.map(t => { const fv = (t.f_vencimiento || "").slice(0, 10); const venc = fv && !t.is_paid ? (fv < hoy() ? ["soft-bad","VENCIDO"] : fv === hoy() ? ["soft-warn","VENCE HOY"] : ["soft","Vence " + fLarga(t.f_vencimiento)]) : null;
+      return `<div class="card pad clk" style="margin-bottom:10px;cursor:pointer;${sel === t.uuid_venta ? "border-color:var(--pri)" : ""}" data-v="${esc(t.uuid_venta)}"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><span class="hint">#${esc(t.n_ticket)}</span><span style="flex:1"></span>
+        <span class="bdg ${t.is_paid ? "soft-ok" : "gray"}">${t.is_paid ? "LIQUIDADA" : "PENDIENTE"}</span>${venc ? `<span class="bdg ${venc[0]}">${venc[1]}</span>` : ""}</div>
+        <div style="display:flex;justify-content:space-between;margin-top:8px"><span class="hint">${fLarga(t.f_alta)}</span><b style="font-size:16px">${money(t.saldo || t.total)}</b></div></div>`; }).join("") : vacio("Sin tickets", "");
+    $$("#dt [data-v]").forEach(el => el.onclick = () => { sel = el.dataset.v; pintar(); detalle(); });
+  };
+  const detalle = async () => {
+    const t = T.find(x => x.uuid_venta === sel); if (!t) { $("#dd").innerHTML = vacio("Selecciona un ticket", "para ver su detalle"); return; }
+    $("#dd").innerHTML = loading();
+    const v = await api("ventas/" + encodeURIComponent(sel));
+    $("#dd").innerHTML = `<div class="pad" style="border-bottom:1px solid var(--line)"><b>DETALLE DEL TICKET</b> <span class="lnk">#${esc(t.n_ticket)}</span></div><div class="pad">
+      <div class="g g2"><div><span class="hint">Fecha de venta</span><div>${fDT(t.f_alta)}</div></div><div><span class="hint">Vencimiento</span><div>${t.f_vencimiento ? fLarga(t.f_vencimiento) : "—"}</div></div>
+      <div><span class="hint">Periodicidad</span><div>${esc(t.periodicidad_interes || "—")}</div></div><div><span class="hint">Total abonado</span><div>${money(t.abonado)}</div></div>
+      <div><span class="hint">Total insoluto</span><div><b>${money(t.saldo)}</b></div></div><div><span class="hint">Número de abonos</span><div>${t.num_abonos} abonos</div></div></div></div>
+      <div class="tw"><table class="t" style="min-width:0"><thead><tr><th>Producto</th><th>Código de barras</th><th class="num">P. unit.</th><th class="num">Cant.</th><th class="num">Total</th></tr></thead><tbody>${v.partidas.map(p => `<tr><td>${esc(p.nombre_producto)}</td><td>${esc(p.cbarras)}</td><td class="num">${money(p.total / (p.cantidad || 1))}</td><td class="num">×${qty(p.cantidad)}</td><td class="num">${money(p.total)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="tf"><span>Total del ticket</span><b style="color:var(--pri);font-size:16px">${money(t.total)}</b></div><div class="hint" style="padding:0 16px 14px">Los abonos se registran en la caja de Akasia.</div>`;
+  };
+  $$("[data-f]").forEach(b => b.onclick = () => { filtro = b.dataset.f; pintar(); });
+  const primero = T.find(t => !t.is_paid) || T[0]; sel = primero ? primero.uuid_venta : null;
+  pintar(); detalle();
+};
+PAGES.pagos = async () => {
+  const d1 = new Date(); d1.setDate(1);
+  $("#page").innerHTML = header("cal", "Lista de pagos", "Abonos recibidos de clientes con crédito", ["Lista de pagos"]) +
+    `<div class="card"><div class="filters"><div><label class="f" for="pd1">Desde</label><input type="date" class="in" id="pd1" value="${ymd(d1)}"></div><div><label class="f" for="pd2">Hasta</label><input type="date" class="in" id="pd2" value="${hoy()}"></div></div><div id="plist">${loading()}</div></div>`;
+  const cargar = async () => { const vig = ultimo("pagos"); const rows = await api(`pagos?desde=${$("#pd1").value}&hasta=${$("#pd2").value}`); if (!vig()) return;
+    $("#plist").innerHTML = rows.length ? `<div class="tw"><table class="t"><thead><tr><th>Fecha</th><th>Cliente</th><th>Ticket</th><th>Forma de pago</th><th class="num">Monto</th><th class="num">Saldo anterior</th><th class="num">Saldo nuevo</th><th>Estado</th></tr></thead><tbody>${rows.map(r =>
+      `<tr><td>${fDT(r.fecha)}</td><td>${esc(r.cliente)}</td><td>${esc(r.n_ticket)}</td><td>${esc(r.forma)}</td><td class="num"><b>${money(r.monto)}</b></td><td class="num">${money(r.deuda_actual)}</td><td class="num">${money(r.deuda_nueva)}</td><td><span class="bdg ${r.is_active ? "soft-ok" : "soft-bad"}">${r.is_active ? "Aplicado" : "Cancelado"}</span></td></tr>`).join("")}</tbody></table></div>
+      <div class="tf"><span>${rows.length} pagos</span><b style="color:var(--ink)">Total: ${money(rows.filter(r => r.is_active).reduce((a, r) => a + r.monto, 0))}</b></div>` : vacio("No hay pagos en el periodo", ""); };
+  $("#pd1").onchange = $("#pd2").onchange = () => cargar().catch(e => toast(e.message, true));
+  await cargar();
+};
+
+// ======================================================================= Reporte de ventas
+let repF = null;
+PAGES.reporte = async () => {
+  if (!repF) { const d = new Date(); d.setDate(d.getDate() - 7); repF = { desde: ymd(d), hasta: hoy(), caja: "", q: "" }; }
+  const cajas = await api("cajas");
+  $("#page").innerHTML = header("chart", "Reporte de Ventas", "Reporte detallado de ventas con filtros avanzados", ["Reporte de Ventas"],
+    `<button class="btn danger" id="rPdf">${ico("file")} Descargar PDF</button><button class="btn ghost-pri" id="rXls">${ico("down")} Exportar Excel</button>`) +
+    `<div class="card"><div class="filters"><div><label class="f" for="r1">Fecha inicio</label><input type="date" class="in" id="r1" value="${repF.desde}"></div><div><label class="f" for="r2">Fecha fin</label><input type="date" class="in" id="r2" value="${repF.hasta}"></div>
+    <div><label class="f" for="rs">Sucursal</label><select class="in" id="rs"><option>${esc(INFO.sucursal)}</option></select></div><div><label class="f" for="rc">Caja</label><select class="in" id="rc"><option value="">Todas las cajas</option>${cajas.map(c => `<option value="${esc(c.uuid_caja)}" ${c.uuid_caja === repF.caja ? "selected" : ""}>${esc(c.caja)}</option>`).join("")}</select></div>
+    <div style="flex:3;min-width:240px"><label class="f" for="rq">Buscar</label><input class="in" id="rq" placeholder="Buscar por ticket o cliente…" value="${esc(repF.q)}"></div><div style="flex:0"><button class="btn" id="rLimp">Limpiar filtros</button></div></div>
+    <div id="rsum"></div><div id="rlist">${loading()}</div></div>`;
+  let data = [];
+  const cargar = async () => {
+    repF = { desde: $("#r1").value, hasta: $("#r2").value, caja: $("#rc").value, q: $("#rq").value };
+    const vig = ultimo("reporte"); const r = await api(`reporte-ventas?desde=${repF.desde}&hasta=${repF.hasta}&caja=${encodeURIComponent(repF.caja)}&q=${encodeURIComponent(repF.q)}`); if (!vig()) return;
+    data = r.ventas; const act = data.filter(v => v.is_active), tot = act.reduce((a, v) => a + v.total, 0), gan = act.reduce((a, v) => a + v.ganancia, 0);
+    $("#rsum").innerHTML = `<div class="stats pad" style="margin:0;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><span>Total vendido</span><b class="p">${money(tot)}</b></div><div><span>Ganancia</span><b class="p">${money(gan)}</b></div><div><span>Tickets</span><b>${act.length}</b></div><div><span>Margen</span><b><span class="bdg green">${tot ? (gan / tot * 100).toFixed(1) : 0}%</span></b></div></div>`;
+    $("#rlist").innerHTML = data.length ? `<div class="tw"><table class="t"><thead><tr><th># No. Ticket</th><th>Fecha y hora</th><th>Cliente</th><th>Forma de pago</th><th>Moneda</th><th class="num">Total</th><th class="num">Ganancia</th><th>Caja</th><th>Vendedor</th><th>Estado</th></tr></thead><tbody>${data.map(v =>
+      `<tr class="clk" data-u="${esc(v.uuid_venta)}"><td class="lnk">${ico("eye")} ${esc(v.n_ticket)}</td><td><b>${fLarga(v.f_alta)}</b><div class="hint">${fHora(v.f_alta)}</div></td><td><b>${esc(v.cliente)}</b></td><td>${esc(v.forma)}</td><td><i>${esc(v.moneda)}</i></td>
+      <td class="num"><b>${money(v.total)}</b></td><td class="num">${money(v.ganancia)}</td><td>${esc(v.caja || "")}</td><td>${esc(v.vendedor || "")}</td><td><span class="bdg ${v.is_active ? "green" : "soft-bad"}">${v.is_active ? "Activo" : "Cancelada"}</span></td></tr>`).join("")}</tbody></table></div>
+      <div class="tf">Mostrando 1 a ${data.length} de <b>${data.length}</b> ventas</div>` : vacio();
+    $$("#rlist tr.clk").forEach(tr => tr.onclick = () => detalleVenta(tr.dataset.u).catch(e => toast(e.message, true)));
+  };
+  let tq; $("#rq").oninput = () => { clearTimeout(tq); tq = setTimeout(() => cargar().catch(e => toast(e.message, true)), 350); };
+  $("#r1").onchange = $("#r2").onchange = $("#rc").onchange = () => cargar().catch(e => toast(e.message, true));
+  $("#rLimp").onclick = () => { repF = null; route(); };
+  $("#rXls").onclick = () => descargarCSV(`reporte_ventas_${repF.desde}_${repF.hasta}.csv`, [["Ticket","Fecha","Cliente","Forma de pago","Moneda","Subtotal","IVA","Total","Ganancia","Caja","Vendedor","Estado"], ...data.map(v => [v.n_ticket, v.f_alta, v.cliente, v.forma, v.moneda, v.subtotal, v.iva, v.total, v.ganancia, v.caja, v.vendedor, v.is_active ? "Activo" : "Cancelada"])]);
+  $("#rPdf").onclick = () => window.print();
+  await cargar();
+};
+
+// ======================================================================= Reportes adicionales
+// rango de fechas compartido por los reportes nuevos (se recuerda al cambiar de reporte)
+let rangoRep = null;
+const rango = () => { if (!rangoRep) { const d = new Date(); d.setDate(1); rangoRep = { desde: ymd(d), hasta: hoy() }; } return rangoRep; };
+const filtrosFecha = (extra = "") => `<div class="filters"><div><label class="f" for="fd1">Desde</label><input type="date" class="in" id="fd1" value="${rango().desde}" max="${hoy()}"></div>
+  <div><label class="f" for="fd2">Hasta</label><input type="date" class="in" id="fd2" value="${rango().hasta}" max="${hoy()}"></div>
+  <div style="flex:0;white-space:nowrap"><label class="f">Rápido</label><div class="chips"><button class="chip" data-rg="hoy">Hoy</button><button class="chip" data-rg="mes">Este mes</button><button class="chip" data-rg="ant">Mes anterior</button><button class="chip" data-rg="anio">Este año</button></div></div>${extra}</div>`;
+function enlazarFechas(cargar) {
+  const leer = () => { rangoRep = { desde: $("#fd1").value, hasta: $("#fd2").value }; cargar().catch(e => toast(e.message, true)); };
+  $("#fd1").onchange = $("#fd2").onchange = leer;
+  $$("[data-rg]").forEach(b => b.onclick = () => { const n = new Date(); let a = new Date(n), z = new Date(n);
+    if (b.dataset.rg === "mes") a.setDate(1); else if (b.dataset.rg === "ant") { a = new Date(n.getFullYear(), n.getMonth() - 1, 1); z = new Date(n.getFullYear(), n.getMonth(), 0); }
+    else if (b.dataset.rg === "anio") a = new Date(n.getFullYear(), 0, 1);
+    $("#fd1").value = ymd(a); $("#fd2").value = ymd(z); leer(); });
+}
+const pct = (a, b) => b ? (a / b * 100).toFixed(1) + "%" : "—";
+const periodo = () => `${fLarga(rango().desde)} al ${fLarga(rango().hasta)}`;
+
+// ---------------------------------------------------------------- ventas por producto
+PAGES["reporte-productos"] = async () => {
+  $("#page").innerHTML = header("chart", "Ventas por producto", "Qué productos se venden más, cuánto dejan y en cuántos tickets", ["Reportes", "Ventas por producto"],
+    `<button class="btn ghost-pri" id="xX">${ico("down")} Exportar Excel</button><button class="btn" id="xP">${ico("file")} Imprimir</button>`) +
+    `<div class="card">${filtrosFecha(`<div style="flex:2;min-width:200px"><label class="f" for="xq">Buscar producto</label><input class="in" id="xq" placeholder="Nombre o código…"></div>
+     <div><label class="f" for="xo">Ordenar por</label><select class="in" id="xo"><option value="total">Más vendido ($)</option><option value="cantidad">Más piezas</option><option value="ganancia">Más ganancia</option><option value="tickets">Más tickets</option><option value="menos">Menos vendido</option></select></div>`)}
+     <div id="xs"></div><div id="xl">${loading()}</div></div>`;
+  let data = [];
+  const pintar = () => {
+    const o = $("#xo").value, f = [...data].sort((a, b) => o === "menos" ? a.total - b.total : b[o] - a[o]);
+    const T = f.reduce((a, p) => ({ t: a.t + p.total, c: a.c + p.costo, g: a.g + p.ganancia, n: a.n + p.cantidad }), { t: 0, c: 0, g: 0, n: 0 });
+    $("#xs").innerHTML = `<div class="stats pad" style="margin:0;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><span>Total vendido</span><b class="p">${money(T.t)}</b></div><div><span>Costo</span><b>${money(T.c)}</b></div>
+      <div><span>Ganancia</span><b class="p">${money(T.g)}</b></div><div><span>Margen</span><b><span class="bdg green">${pct(T.g, T.t)}</span></b></div><div><span>Piezas</span><b>${qty(T.n)}</b></div><div><span>Productos</span><b>${f.length}</b></div></div>`;
+    $("#xl").innerHTML = f.length ? `<div class="tw"><table class="t"><thead><tr><th>#</th><th>Producto</th><th>Departamento</th><th class="num">Piezas</th><th class="num">Total</th><th class="num">Costo</th><th class="num">Ganancia</th><th class="num">Margen</th><th class="num">Tickets</th><th>Última venta</th></tr></thead><tbody>${f.map((p, i) =>
+      `<tr class="clk" data-p="${esc(p.uuid_producto)}"><td class="hint">${i + 1}</td><td><b class="lnk">${esc(p.nombre)}</b><div class="hint">${esc(p.cbarras)}</div></td><td>${esc(p.departamento || "")}</td><td class="num">${qty(p.cantidad)} <span class="hint">${esc(p.unidad || "")}</span></td>
+      <td class="num"><b>${money(p.total)}</b></td><td class="num">${money(p.costo)}</td><td class="num" style="color:${p.ganancia < 0 ? "var(--bad)" : "inherit"}">${money(p.ganancia)}</td><td class="num">${pct(p.ganancia, p.total)}</td><td class="num">${p.tickets}</td><td>${fLarga(p.ultima_venta)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="tf">${f.length} productos · ${periodo()}</div>` : vacio("Sin ventas en el periodo", "Cambia las fechas o la búsqueda");
+    $$("#xl [data-p]").forEach(tr => tr.onclick = () => detalleProductoVendido(data.find(p => p.uuid_producto === tr.dataset.p)).catch(e => toast(e.message, true)));
+  };
+  const cargar = async () => { const vig = ultimo("rprod"); const r = await api(`reporte-productos?desde=${rango().desde}&hasta=${rango().hasta}&q=${encodeURIComponent($("#xq").value)}`); if (!vig()) return; data = r.productos; pintar(); };
+  enlazarFechas(cargar); $("#xo").onchange = pintar;
+  let tq; $("#xq").oninput = () => { clearTimeout(tq); tq = setTimeout(() => cargar().catch(e => toast(e.message, true)), 350); };
+  $("#xX").onclick = () => descargarCSV(`ventas_por_producto_${rango().desde}_${rango().hasta}.csv`, [["Codigo","Producto","Departamento","Piezas","Total","Costo","Ganancia","Tickets","Ultima venta"], ...data.map(p => [p.cbarras, p.nombre, p.departamento, p.cantidad, p.total, p.costo, p.ganancia, p.tickets, p.ultima_venta])]);
+  $("#xP").onclick = () => window.print();
+  await cargar();
+};
+async function detalleProductoVendido(p) {
+  const v = await api(`reporte-productos/${encodeURIComponent(p.uuid_producto)}?desde=${rango().desde}&hasta=${rango().hasta}`);
+  const ps = await api("productos?q=" + encodeURIComponent(p.cbarras)).then(r => (r.items.find(x => x.cbarras === p.cbarras) || {}).uuid_producto_sucursal).catch(() => null);
+  openModal(`<div class="mh"><h3>${esc(p.nombre)}</h3><button class="ib" data-close aria-label="Cerrar">${ico("x")}</button></div><div class="mc">
+    <div class="stats" style="grid-template-columns:repeat(4,1fr)"><div><span>Piezas</span><b>${qty(p.cantidad)}</b></div><div><span>Total</span><b>${money(p.total)}</b></div><div><span>Ganancia</span><b>${money(p.ganancia)}</b></div><div><span>Tickets</span><b>${p.tickets}</b></div></div>
+    <div class="hint" style="margin:6px 0">${periodo()}</div>
+    ${v.length ? `<div class="tw" style="max-height:50vh"><table class="t" style="min-width:0"><thead><tr><th>Fecha</th><th>Ticket</th><th>Cliente</th><th>Pago</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Total</th></tr></thead><tbody>${v.map(x =>
+      `<tr class="clk" data-v="${esc(x.uuid_venta)}"><td>${fDT(x.f_alta)}</td><td class="lnk">${esc(x.n_ticket)}</td><td>${esc(x.cliente)}</td><td>${esc(x.forma || "")}</td><td class="num">${qty(x.cantidad)}</td><td class="num">${money(x.precio_unitario)}</td><td class="num">${money(x.total)}</td></tr>`).join("")}</tbody></table></div>` : vacio("Sin ventas", "")}</div>
+    <div class="mf"><button class="btn" data-close>Cerrar</button>${ps ? `<a class="btn pri" href="#/kardex/${encodeURIComponent(ps)}" data-close>${ico("list")} Ver kardex</a>` : ""}</div>`, true);
+  $$("#md [data-v]").forEach(tr => tr.onclick = () => detalleVenta(tr.dataset.v).catch(e => toast(e.message, true)));
+}
+
+// ---------------------------------------------------------------- kardex de producto
+PAGES.kardex = async ps => {
+  $("#page").innerHTML = header("list", "Kardex de producto", "Todas las entradas y salidas de un producto, con su existencia después de cada movimiento", ["Reportes", "Kardex"],
+    `<button class="btn ghost-pri" id="kX" disabled>${ico("down")} Exportar Excel</button><button class="btn" id="kP">${ico("file")} Imprimir</button>`) +
+    `<div class="card"><div class="pad" style="padding-bottom:0"><label class="f" for="kq">Producto</label><div class="row-in"><input class="in" id="kq" placeholder="Busca por nombre o código de barras…" autocomplete="off"><button class="btn" id="kb" aria-label="Buscar">${ico("search")}</button></div></div>
+    <div class="res" id="kres"></div>${filtrosFecha(`<div><label class="f" for="kt">Tipo</label><select class="in" id="kt"><option value="">Todos los movimientos</option><option value="+">Solo entradas</option><option value="-">Solo salidas</option></select></div>`)}<div id="kout">${ps ? loading() : vacio("Elige un producto", "Busca el producto arriba para ver su kardex")}</div></div>`;
+  let data = null;
+  const ref = m => m.ticket ? `Ticket <b>${esc(m.ticket)}</b>${m.cliente ? " · " + esc(m.cliente) : ""}` : m.factura || m.proveedor ? `${m.factura ? "Factura/folio <b>" + esc(m.factura) + "</b>" : ""}${m.proveedor ? " · " + esc(m.proveedor) : ""}` : m.motivo_devolucion ? "Devolución: " + esc(m.motivo_devolucion) : "";
+  const pintar = () => {
+    if (!data) return;
+    const p = data.producto, t = $("#kt").value, f = data.movimientos.filter(m => !t || (t === "+" ? m.cantidad >= 0 : m.cantidad < 0));
+    $("#kout").innerHTML = `<div class="pad" style="border-top:1px solid var(--line)"><b style="font-size:16px">${esc(p.nombre_producto)}</b> <span class="hint">${esc(p.cbarras)}</span>
+      <div class="hint">Costo ${money(p.precio_compra)} · Precio ${money(p.precio_venta)} · Existencia actual en Akasia <b>${qty(p.existencia)}</b></div></div>
+      <div class="stats pad" style="margin:0;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><span>Existencia al ${fLarga(data.desde)}</span><b>${qty(data.saldo_inicial)}</b></div>
+      <div><span>Entradas</span><b style="color:var(--ok)">+${qty(data.entradas)}</b></div><div><span>Salidas</span><b style="color:var(--bad)">−${qty(data.salidas)}</b></div><div><span>Existencia al ${fLarga(data.hasta)}</span><b class="p">${qty(data.saldo_final)}</b></div></div>
+      ${data.por_tipo.length ? `<div class="chips pad" style="padding-top:0">${data.por_tipo.map(x => `<span class="bdg ${x.cantidad >= 0 ? "soft-ok" : "soft-bad"}">${esc(x.tipo)}: ${x.cantidad >= 0 ? "+" : ""}${qty(x.cantidad)}</span>`).join("")}</div>` : ""}
+      ${f.length ? `<div class="tw"><table class="t"><thead><tr><th>Fecha</th><th>Movimiento</th><th>Referencia</th><th>Usuario</th><th class="num">Entrada</th><th class="num">Salida</th><th class="num">Existencia</th></tr></thead><tbody>
+        <tr><td>${fLarga(data.desde)}</td><td colspan="5" class="hint">Existencia inicial del periodo</td><td class="num"><b>${qty(data.saldo_inicial)}</b></td></tr>${f.map(m =>
+        `<tr><td>${fDT(m.fecha)}</td><td><span class="bdg ${m.cantidad >= 0 ? "soft-ok" : m.tipo_id == 1 ? "soft-bad" : "soft-warn"}">${esc(m.tipo)}</span></td><td>${ref(m)}</td><td>${esc(m.usuario || "")}</td>
+        <td class="num" style="color:var(--ok)">${m.cantidad >= 0 ? qty(m.cantidad) : ""}</td><td class="num" style="color:var(--bad)">${m.cantidad < 0 ? qty(-m.cantidad) : ""}</td><td class="num"><b>${qty(m.saldo)}</b></td></tr>`).join("")}</tbody></table></div>
+        <div class="tf">${f.length} movimientos · ${periodo()}</div>` : vacio("Sin movimientos en el periodo", "Cambia las fechas")}`;
+  };
+  const cargar = async () => { if (!ps) return; const vig = ultimo("kardex"); const r = await api(`kardex/${encodeURIComponent(ps)}?desde=${rango().desde}&hasta=${rango().hasta}`); if (!vig()) return; data = r; $("#kX").disabled = false; pintar(); };
+  const buscar = async enter => {
+    const q = $("#kq").value.trim(); if (!q) { $("#kres").innerHTML = ""; return; }
+    const vig = ultimo("kbusca"); const r = await api("productos?q=" + encodeURIComponent(q)); if (!vig()) return;
+    const ex = r.items.find(p => p.cbarras.toUpperCase() === q.toUpperCase());
+    const elegir = p => { $("#kq").value = ""; $("#kres").innerHTML = ""; location.hash = "#/kardex/" + encodeURIComponent(p.uuid_producto_sucursal); };
+    if (enter && (ex || r.items.length === 1)) return elegir(ex || r.items[0]);
+    $("#kres").innerHTML = r.items.slice(0, 20).map((p, i) => `<div class="it" data-i="${i}"><div style="flex:1"><b>${esc(p.nombre_producto)}</b><div class="hint">${esc(p.cbarras)} · existencia ${qty(p.existencia)}</div></div></div>`).join("") || vacio("Sin resultados", "");
+    $$("#kres .it").forEach(el => el.onclick = () => elegir(r.items[+el.dataset.i]));
+  };
+  let tq; $("#kq").oninput = () => { clearTimeout(tq); tq = setTimeout(() => buscar().catch(e => toast(e.message, true)), 250); };
+  $("#kq").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); buscar(true).catch(er => toast(er.message, true)); } };
+  $("#kb").onclick = () => buscar(true).catch(e => toast(e.message, true));
+  enlazarFechas(cargar); $("#kt").onchange = pintar;
+  $("#kX").onclick = () => data && descargarCSV(`kardex_${data.producto.cbarras}_${data.desde}_${data.hasta}.csv`, [["Fecha","Movimiento","Ticket","Cliente","Factura","Proveedor","Usuario","Entrada","Salida","Existencia"],
+    ["", "EXISTENCIA INICIAL", "", "", "", "", "", "", "", data.saldo_inicial], ...data.movimientos.map(m => [m.fecha, m.tipo, m.ticket, m.cliente, m.factura, m.proveedor, m.usuario, m.cantidad >= 0 ? m.cantidad : "", m.cantidad < 0 ? -m.cantidad : "", m.saldo])]);
+  $("#kP").onclick = () => window.print();
+  if (!ps) $("#kq").focus();
+  await cargar();
+};
+
+// ---------------------------------------------------------------- ventas por cliente
+PAGES["reporte-clientes"] = async () => {
+  $("#page").innerHTML = header("users", "Ventas por cliente", "Cuánto compra cada cliente, de contado y a crédito, y cuánto debe hoy", ["Reportes", "Ventas por cliente"],
+    `<button class="btn ghost-pri" id="cX">${ico("down")} Exportar Excel</button><button class="btn" id="cP">${ico("file")} Imprimir</button>`) +
+    `<div class="card">${filtrosFecha(`<div style="flex:2;min-width:200px"><label class="f" for="cq">Buscar cliente</label><input class="in" id="cq" placeholder="Nombre, RFC o teléfono…"></div>`)}<div id="cs"></div><div id="cl">${loading()}</div></div>`;
+  let data = [];
+  const pintar = () => {
+    const T = data.reduce((a, c) => ({ t: a.t + c.total, k: a.k + c.a_credito, g: a.g + c.ganancia, n: a.n + c.tickets, s: a.s + c.saldo_pendiente }), { t: 0, k: 0, g: 0, n: 0, s: 0 });
+    $("#cs").innerHTML = `<div class="stats pad" style="margin:0;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><span>Total vendido</span><b class="p">${money(T.t)}</b></div><div><span>De contado</span><b>${money(T.t - T.k)}</b></div>
+      <div><span>A crédito</span><b>${money(T.k)}</b></div><div><span>Ganancia</span><b>${money(T.g)}</b></div><div><span>Tickets</span><b>${T.n}</b></div><div><span>Deben hoy</span><b style="color:${T.s > 0 ? "var(--bad)" : "inherit"}">${money(T.s)}</b></div></div>`;
+    $("#cl").innerHTML = data.length ? `<div class="tw"><table class="t"><thead><tr><th>#</th><th>Cliente</th><th class="num">Tickets</th><th class="num">Total</th><th class="num">Contado</th><th class="num">Crédito</th><th class="num">Ganancia</th><th class="num">Ticket promedio</th><th class="num">Debe hoy</th><th>Última compra</th></tr></thead><tbody>${data.map((c, i) =>
+      `<tr class="clk" data-c="${esc(c.uuid_cliente || "publico")}"><td class="hint">${i + 1}</td><td><b class="lnk">${esc(c.cliente)}</b>${c.idcliente ? `<div class="hint">#${c.idcliente}${c.telefono ? " · " + esc(c.telefono) : ""}</div>` : ""}</td><td class="num">${c.tickets}</td><td class="num"><b>${money(c.total)}</b></td>
+      <td class="num">${money(c.contado)}</td><td class="num">${money(c.a_credito)}</td><td class="num">${money(c.ganancia)}</td><td class="num">${money(c.total / (c.tickets || 1))}</td><td class="num" style="color:${c.saldo_pendiente > 0 ? "var(--bad)" : "inherit"}"><b>${money(c.saldo_pendiente)}</b></td><td>${fLarga(c.ultima_compra)}</td></tr>`).join("")}</tbody></table></div>
+      <div class="tf">${data.length} clientes · ${periodo()}</div>` : vacio("Sin ventas en el periodo", "Cambia las fechas o la búsqueda");
+    $$("#cl [data-c]").forEach(tr => tr.onclick = () => detalleCliente(data.find(c => (c.uuid_cliente || "publico") === tr.dataset.c)).catch(e => toast(e.message, true)));
+  };
+  const cargar = async () => { const vig = ultimo("rcli"); const r = await api(`reporte-clientes?desde=${rango().desde}&hasta=${rango().hasta}&q=${encodeURIComponent($("#cq").value)}`); if (!vig()) return; data = r.clientes; pintar(); };
+  enlazarFechas(cargar);
+  let tq; $("#cq").oninput = () => { clearTimeout(tq); tq = setTimeout(() => cargar().catch(e => toast(e.message, true)), 350); };
+  $("#cX").onclick = () => descargarCSV(`ventas_por_cliente_${rango().desde}_${rango().hasta}.csv`, [["Cliente","ID","Telefono","Tickets","Total","Contado","Credito","Ganancia","Debe hoy","Ultima compra"], ...data.map(c => [c.cliente, c.idcliente, c.telefono, c.tickets, c.total, c.contado, c.a_credito, c.ganancia, c.saldo_pendiente, c.ultima_compra])]);
+  $("#cP").onclick = () => window.print();
+  await cargar();
+};
+async function detalleCliente(c) {
+  const id = c.uuid_cliente || "publico", d = await api(`reporte-clientes/${encodeURIComponent(id)}?desde=${rango().desde}&hasta=${rango().hasta}`);
+  openModal(`<div class="mh"><h3>${esc(c.cliente)}</h3><button class="ib" data-close aria-label="Cerrar">${ico("x")}</button></div><div class="mc">
+    <div class="stats" style="grid-template-columns:repeat(4,1fr)"><div><span>Tickets</span><b>${c.tickets}</b></div><div><span>Total</span><b>${money(c.total)}</b></div><div><span>A crédito</span><b>${money(c.a_credito)}</b></div><div><span>Debe hoy</span><b style="color:${c.saldo_pendiente > 0 ? "var(--bad)" : "inherit"}">${money(c.saldo_pendiente)}</b></div></div>
+    <div class="chips" style="margin:8px 0"><button class="chip on" data-tab="p">Productos que compró</button><button class="chip" data-tab="t">Tickets</button><span class="hint" style="align-self:center">${periodo()}</span></div>
+    <div id="dcP" class="tw" style="max-height:50vh">${d.productos.length ? `<table class="t" style="min-width:0"><thead><tr><th>Producto</th><th class="num">Piezas</th><th class="num">Total</th><th class="num">Tickets</th></tr></thead><tbody>${d.productos.map(p => `<tr><td><b>${esc(p.nombre)}</b><div class="hint">${esc(p.cbarras)}</div></td><td class="num">${qty(p.cantidad)}</td><td class="num">${money(p.total)}</td><td class="num">${p.tickets}</td></tr>`).join("")}</tbody></table>` : vacio("Sin productos", "")}</div>
+    <div id="dcT" class="tw hidden" style="max-height:50vh">${d.tickets.length ? `<table class="t" style="min-width:0"><thead><tr><th>Fecha</th><th>Ticket</th><th>Pago</th><th class="num">Total</th><th>Estado</th></tr></thead><tbody>${d.tickets.map(t => `<tr class="clk" data-v="${esc(t.uuid_venta)}"><td>${fDT(t.f_alta)}</td><td class="lnk">${esc(t.n_ticket)}</td><td>${esc(t.forma || "")}</td><td class="num">${money(t.total)}</td><td>${t.credito ? `<span class="bdg ${t.is_paid ? "soft-ok" : "soft-warn"}">${t.is_paid ? "Crédito liquidado" : "Crédito pendiente"}</span>` : '<span class="bdg gray">Contado</span>'}</td></tr>`).join("")}</tbody></table>` : vacio("Sin tickets", "")}</div></div>
+    <div class="mf"><button class="btn" data-close>Cerrar</button>${c.uuid_cliente ? `<a class="btn pri" href="#/estado-cuenta/${encodeURIComponent(c.uuid_cliente)}" data-close>${ico("cal")} Estado de cuenta</a>` : ""}</div>`, true);
+  $$("#md [data-tab]").forEach(b => b.onclick = () => { $$("#md [data-tab]").forEach(x => x.classList.toggle("on", x === b)); $("#dcP").classList.toggle("hidden", b.dataset.tab !== "p"); $("#dcT").classList.toggle("hidden", b.dataset.tab !== "t"); });
+  $$("#md [data-v]").forEach(tr => tr.onclick = () => detalleVenta(tr.dataset.v).catch(e => toast(e.message, true)));
+}
+
+// ---------------------------------------------------------------- estado de cuenta (cuentas por cobrar de un cliente)
+PAGES["estado-cuenta"] = async u => {
+  if (!u) {
+    const deu = await api("deudores");
+    $("#page").innerHTML = header("cal", "Estado de cuenta", "Elige un cliente para ver todo lo que ha comprado a crédito, sus abonos y lo que debe", ["Cuentas por cobrar", "Estado de cuenta"]) +
+      `<div class="card"><div class="filters"><div style="flex:2"><label class="f" for="eq">Buscar cualquier cliente</label><input class="in" id="eq" placeholder="Nombre, RFC o teléfono…"></div></div><div id="el"></div></div>`;
+    const lista = rows => rows.length ? `<div class="tw"><table class="t" style="min-width:0"><thead><tr><th>Cliente</th><th class="num">Debe</th><th>Próximo vencimiento</th></tr></thead><tbody>${rows.map(r =>
+      `<tr class="clk" data-u="${esc(r.uuid_cliente)}"><td><b class="lnk">${esc(r.razon_social)}</b><div class="hint">#${r.idcliente}</div></td><td class="num" style="color:${(r.saldo ?? r.deuda) > 0 ? "var(--bad)" : "inherit"}"><b>${money(r.saldo ?? r.deuda)}</b></td>
+      <td>${r.proximo_vencimiento ? `<span class="bdg ${r.proximo_vencimiento.slice(0,10) < hoy() ? "soft-bad" : "soft-warn"}">${r.proximo_vencimiento.slice(0,10) < hoy() ? "Vencido " : "Vence "}${fLarga(r.proximo_vencimiento)}</span>` : "—"}</td></tr>`).join("")}</tbody></table></div>` : vacio("Sin clientes", "");
+    const ir = () => $$("#el [data-u]").forEach(tr => tr.onclick = () => location.hash = "#/estado-cuenta/" + encodeURIComponent(tr.dataset.u));
+    $("#el").innerHTML = `<div class="pad hint" style="padding-bottom:0">Clientes con saldo pendiente (${deu.length})</div>` + lista(deu); ir();
+    let tq; $("#eq").oninput = () => { clearTimeout(tq); tq = setTimeout(async () => { const q = $("#eq").value.trim(); if (!q) { $("#el").innerHTML = lista(deu); ir(); return; }
+      const vig = ultimo("ecli"); const r = await api("clientes?q=" + encodeURIComponent(q)); if (!vig()) return; $("#el").innerHTML = lista(r); ir(); }, 300); };
+    return;
+  }
+  const e = await api("estado-cuenta/" + encodeURIComponent(u)), c = e.cliente, A = e.antiguedad;
+  const vencido = A.d1_30 + A.d31_60 + A.d61_90 + A.mas_90, barra = [["Al corriente", A.corriente, "var(--ok)"], ["1-30 días", A.d1_30, "var(--warn)"], ["31-60 días", A.d31_60, "#ea580c"], ["61-90 días", A.d61_90, "var(--bad)"], ["Más de 90", A.mas_90, "#7f1d1d"]];
+  $("#page").innerHTML = header("cal", "Estado de cuenta", c.razon_social, ["Cuentas por cobrar", "Estado de cuenta"],
+    `<a class="btn" href="#/estado-cuenta">${ico("left")} Otro cliente</a><button class="btn ghost-pri" id="eX">${ico("down")} Exportar Excel</button><button class="btn pri" id="eP">${ico("file")} Imprimir estado de cuenta</button>`) +
+    `<div class="card pad" style="margin-bottom:12px"><div class="g g3"><div><span class="hint">Cliente</span><div><b>${esc(c.razon_social)}</b> <span class="bdg sky">#${c.idcliente}</span></div></div><div><span class="hint">RFC</span><div><code>${esc(c.rfc || "—")}</code></div></div>
+      <div><span class="hint">Teléfono / correo</span><div>${esc([c.telefono, c.email].filter(Boolean).join(" · ") || "—")}</div></div></div>
+      <div class="stats" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:12px"><div><span>Total vendido a crédito</span><b>${money(e.total_cargos)}</b></div><div><span>Total abonado</span><b style="color:var(--ok)">${money(e.total_abonos)}</b></div>
+      <div><span>Saldo actual</span><b style="color:${e.saldo > 0 ? "var(--bad)" : "var(--ok)"}">${money(e.saldo)}</b></div><div><span>Vencido</span><b style="color:${vencido > 0 ? "var(--bad)" : "inherit"}">${money(vencido)}</b></div>
+      <div><span>Límite de crédito</span><b>${money(c.lim_credito)}</b>${c.lim_credito > 0 ? `<div class="hint">Disponible ${money(Math.max(0, c.lim_credito - e.saldo))}</div>` : ""}</div></div>
+      ${e.saldo > 0 ? `<div style="margin-top:10px"><span class="hint">Antigüedad del saldo</span><div style="display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0;background:var(--line)">${barra.filter(b => b[1] > 0).map(b => `<div title="${b[0]}: ${money(b[1])}" style="width:${b[1] / e.saldo * 100}%;background:${b[2]}"></div>`).join("")}</div>
+        <div class="chips">${barra.map(b => `<span class="bdg gray"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${b[2]}"></span> ${b[0]}: <b>${money(b[1])}</b></span>`).join("")}</div></div>` : ""}</div>
+    ${e.pendientes.length ? `<div class="card" style="margin-bottom:12px"><div class="pad" style="border-bottom:1px solid var(--line)"><b>Tickets pendientes de pago</b> <span class="bdg soft-bad">${e.pendientes.length}</span></div><div class="tw"><table class="t"><thead><tr><th>Ticket</th><th>Fecha</th><th>Vence</th><th class="num">Total</th><th class="num">Abonado</th><th class="num">Pendiente</th><th>Atraso</th></tr></thead><tbody>${e.pendientes.map(t =>
+      `<tr class="clk" data-v="${esc(t.uuid_venta)}"><td class="lnk">${esc(t.n_ticket)}</td><td>${fLarga(t.f_alta)}</td><td>${t.f_vencimiento ? fLarga(t.f_vencimiento) : "—"}</td><td class="num">${money(t.total)}</td><td class="num">${money(t.abonado)}</td><td class="num"><b>${money(t.pendiente)}</b></td>
+      <td>${t.dias_atraso > 0 ? `<span class="bdg soft-bad">${t.dias_atraso} días</span>` : '<span class="bdg soft-ok">Al corriente</span>'}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
+    <div class="card"><div class="pad" style="border-bottom:1px solid var(--line)"><b>Movimientos de la cuenta</b> <span class="hint">cargos (ventas a crédito) y abonos, con el saldo después de cada uno</span></div>
+    ${e.movimientos.length ? `<div class="tw"><table class="t"><thead><tr><th>Fecha</th><th>Concepto</th><th>Ticket</th><th class="num">Cargo</th><th class="num">Abono</th><th class="num">Saldo</th></tr></thead><tbody>${e.movimientos.map(m =>
+      `<tr><td>${fDT(m.fecha)}</td><td>${esc(m.concepto)}</td><td>${esc(m.ticket || "")}</td><td class="num">${m.cargo ? money(m.cargo) : ""}</td><td class="num" style="color:var(--ok)">${m.abono ? money(m.abono) : ""}</td><td class="num"><b>${money(m.saldo)}</b></td></tr>`).join("")}</tbody></table></div>
+      <div class="tf"><span>${e.movimientos.length} movimientos · al ${fDT(e.fecha)}</span><b style="color:var(--ink)">Saldo: ${money(e.saldo)}</b></div>` : vacio("Este cliente no tiene ventas a crédito", "")}</div>`;
+  $$("[data-v]").forEach(tr => tr.onclick = () => detalleVenta(tr.dataset.v).catch(er => toast(er.message, true)));
+  $("#eP").onclick = () => window.print();
+  $("#eX").onclick = () => descargarCSV(`estado_cuenta_${c.idcliente}_${hoy()}.csv`, [["Cliente", c.razon_social], ["Fecha", e.fecha], [], ["Fecha","Concepto","Ticket","Cargo","Abono","Saldo"], ...e.movimientos.map(m => [m.fecha, m.concepto, m.ticket, m.cargo, m.abono, m.saldo]), [], ["", "", "", e.total_cargos, e.total_abonos, e.saldo]]);
+};
+
+// ---------------------------------------------------------------- control de cuentas por producto
+PAGES["cuentas-productos"] = async () => {
+  $("#page").innerHTML = header("box", "Cuentas por producto", "Qué productos están fiados y sin pagar, cuántas piezas, quién los debe y desde cuándo", ["Cuentas por cobrar", "Cuentas por producto"],
+    `<button class="btn ghost-pri" id="pX">${ico("down")} Exportar Excel</button><button class="btn" id="pP">${ico("file")} Imprimir</button>`) +
+    `<div class="card"><div class="filters"><div style="flex:2"><label class="f" for="pq">Buscar</label><input class="in" id="pq" placeholder="Producto, código o cliente…"></div>
+      <div><label class="f" for="pv">Mostrar</label><select class="in" id="pv"><option value="">Todo lo pendiente</option><option value="v">Solo lo vencido</option></select></div></div><div id="ps"></div><div id="pl">${loading()}</div>
+      <div class="hint pad" style="padding-top:0">Lo pendiente de cada producto se calcula en proporción a lo que falta pagar de su ticket (si un ticket lleva la mitad pagada, cada producto debe la mitad).</div></div>`;
+  let data = null; const abiertos = new Set();
+  const pintar = () => {
+    const sv = $("#pv").value === "v", lin = data.lineas.filter(l => !sv || l.vencido);
+    const prods = data.productos.map(p => ({ ...p, lineas: lin.filter(l => l.uuid_producto === p.uuid_producto) })).filter(p => p.lineas.length);
+    const tot = lin.reduce((a, l) => a + l.pendiente, 0), venc = lin.filter(l => l.vencido).reduce((a, l) => a + l.pendiente, 0);
+    $("#ps").innerHTML = `<div class="stats pad" style="margin:0;grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><span>Pendiente por cobrar</span><b class="p">${money(tot)}</b></div><div><span>Vencido</span><b style="color:${venc > 0 ? "var(--bad)" : "inherit"}">${money(venc)}</b></div>
+      <div><span>Productos fiados</span><b>${prods.length}</b></div><div><span>Clientes</span><b>${new Set(lin.map(l => l.uuid_cliente)).size}</b></div><div><span>Piezas</span><b>${qty(lin.reduce((a, l) => a + l.cantidad, 0))}</b></div></div>`;
+    $("#pl").innerHTML = prods.length ? `<div class="tw"><table class="t"><thead><tr><th></th><th>Producto</th><th class="num">Piezas</th><th class="num">Vendido</th><th class="num">Pendiente</th><th class="num">Vencido</th><th class="num">Clientes</th></tr></thead><tbody>${prods.map(p => {
+      const pend = p.lineas.reduce((a, l) => a + l.pendiente, 0), ven = p.lineas.filter(l => l.vencido).reduce((a, l) => a + l.pendiente, 0), ab = abiertos.has(p.uuid_producto);
+      return `<tr class="clk" data-p="${esc(p.uuid_producto)}"><td style="width:28px">${ico(ab ? "down" : "chev")}</td><td><b>${esc(p.nombre)}</b><div class="hint">${esc(p.cbarras)}</div></td><td class="num">${qty(p.lineas.reduce((a, l) => a + l.cantidad, 0))}</td><td class="num">${money(p.lineas.reduce((a, l) => a + l.importe, 0))}</td>
+        <td class="num"><b>${money(pend)}</b></td><td class="num" style="color:${ven > 0 ? "var(--bad)" : "inherit"}">${money(ven)}</td><td class="num">${new Set(p.lineas.map(l => l.uuid_cliente)).size}</td></tr>` +
+        (ab ? `<tr><td></td><td colspan="6" style="padding:0"><table class="t" style="min-width:0;background:var(--head)"><thead><tr><th>Cliente</th><th>Ticket</th><th>Fecha</th><th>Vence</th><th class="num">Piezas</th><th class="num">Pendiente</th><th></th></tr></thead><tbody>${p.lineas.map(l =>
+          `<tr><td><a class="lnk" href="#/estado-cuenta/${encodeURIComponent(l.uuid_cliente || "")}">${esc(l.cliente || "—")}</a>${l.telefono ? `<div class="hint">${esc(l.telefono)}</div>` : ""}</td><td>${esc(l.n_ticket)}</td><td>${fLarga(l.f_alta)}</td><td>${l.f_vencimiento ? fLarga(l.f_vencimiento) : "—"}</td>
+          <td class="num">${qty(l.cantidad)}</td><td class="num"><b>${money(l.pendiente)}</b></td><td>${l.vencido ? '<span class="bdg soft-bad">Vencido</span>' : '<span class="bdg soft-ok">Al corriente</span>'}</td></tr>`).join("")}</tbody></table></td></tr>` : ""); }).join("")}</tbody></table></div>
+      <div class="tf">${prods.length} productos con saldo pendiente · toca un producto para ver quién lo debe</div>` : vacio(sv ? "No hay productos vencidos" : "No hay productos fiados pendientes de pago", "");
+    $$("#pl tr[data-p]").forEach(tr => tr.onclick = () => { const k = tr.dataset.p; abiertos.has(k) ? abiertos.delete(k) : abiertos.add(k); pintar(); });
+  };
+  const cargar = async () => { const vig = ultimo("cprod"); const r = await api("cuentas-productos?q=" + encodeURIComponent($("#pq").value)); if (!vig()) return; data = r; pintar(); };
+  let tq; $("#pq").oninput = () => { clearTimeout(tq); tq = setTimeout(() => cargar().catch(e => toast(e.message, true)), 350); };
+  $("#pv").onchange = pintar;
+  $("#pX").onclick = () => data && descargarCSV(`cuentas_por_producto_${hoy()}.csv`, [["Producto","Codigo","Cliente","Telefono","Ticket","Fecha","Vence","Piezas","Vendido","Pendiente","Vencido"], ...data.lineas.map(l => [l.nombre, l.cbarras, l.cliente, l.telefono, l.n_ticket, l.f_alta, l.f_vencimiento, l.cantidad, l.importe, l.pendiente, l.vencido ? "SI" : "NO"])]);
+  $("#pP").onclick = () => { data.productos.forEach(p => abiertos.add(p.uuid_producto)); pintar(); setTimeout(() => window.print(), 100); };
+  await cargar();
+};
+
+// ======================================================================= Clientes
+async function fichaCliente(c) {
+  const d = await api("deudores/" + encodeURIComponent(c.uuid_cliente)), pend = d.tickets.filter(t => !t.is_paid);
+  openModal(`<div class="mh"><h3>${esc(c.razon_social)}</h3><span class="bdg sky" style="margin-right:8px">#${c.idcliente}</span><button class="ib" data-close aria-label="Cerrar">${ico("x")}</button></div><div class="mc">
+    <div class="g g2"><div><span class="hint">RFC</span><div><code>${esc(c.rfc || "—")}</code></div></div><div><span class="hint">Teléfono</span><div>${esc(c.telefono || "—")}</div></div>
+    <div><span class="hint">Correo</span><div>${esc(c.email || "—")}</div></div><div><span class="hint">País</span><div>${esc(c.pais || "—")}</div></div></div>
+    <div class="stats" style="grid-template-columns:repeat(3,1fr)"><div><span>Monedero</span><b>${money(c.monedero)}</b></div><div><span>Límite de crédito</span><b>${money(c.lim_credito)}</b></div><div><span>Deuda</span><b style="color:${c.deuda > 0 ? "var(--bad)" : "inherit"}">${money(c.deuda)}</b></div></div>
+    <div class="hint">${d.tickets.length ? `${d.tickets.length} ventas a crédito · ${pend.length} pendientes` : "Este cliente no tiene ventas a crédito."}</div></div>
+    <div class="mf"><button class="btn" data-close>Cerrar</button>${d.tickets.length ? `<a class="btn pri" href="#/deudor/${encodeURIComponent(c.uuid_cliente)}" data-close>${ico("cal")} Ver estado de cuenta</a>` : ""}</div>`);
+}
+PAGES.clientes = async () => {
+  $("#page").innerHTML = header("users", "Clientes", "Gestiona tus clientes", ["Clientes"]) +
+    `<div class="card"><div class="filters"><div><label class="f" for="kq">Buscar cliente</label><input class="in" id="kq" placeholder="Nombre, RFC o teléfono…"></div></div><div id="klist">${loading()}</div></div>`;
+  const cargar = async () => { const vig = ultimo("clientes"); const rows = await api("clientes?q=" + encodeURIComponent($("#kq").value)); if (!vig()) return;
+    $("#klist").innerHTML = rows.length ? `<div class="tw"><table class="t"><thead><tr><th>ID</th><th>Nombre</th><th>RFC</th><th>Teléfono</th><th>País</th><th class="num">Monedero</th><th class="num">Límite de crédito</th><th class="num">Deudas</th></tr></thead><tbody>${rows.map(r =>
+      `<tr class="clk" data-u="${esc(r.uuid_cliente)}"><td class="lnk">${ico("eye")} #${r.idcliente}</td><td class="lnk">${esc(r.razon_social)}</td><td><code>${esc(r.rfc || "")}</code></td><td>${esc(r.telefono || "N/A")}</td><td>${esc(r.pais || "")}</td>
+      <td class="num">${money(r.monedero)}</td><td class="num">${money(r.lim_credito)}</td><td class="num" style="color:${r.deuda > 0 ? "var(--bad)" : "inherit"}"><b>${money(r.deuda)}</b></td></tr>`).join("")}</tbody></table></div><div class="tf">Mostrando ${rows.length} clientes</div>` : vacio();
+    $$("#klist tr.clk").forEach(tr => tr.onclick = () => fichaCliente(rows.find(r => r.uuid_cliente === tr.dataset.u)).catch(e => toast(e.message, true))); };
+  let tq; $("#kq").oninput = () => { clearTimeout(tq); tq = setTimeout(() => cargar().catch(e => toast(e.message, true)), 300); };
+  await cargar();
+};
+
+// ======================================================================= Inventarios (conteo físico)
+PAGES.inventarios = async () => {
+  const rows = await api("inventarios");
+  $("#page").innerHTML = header("clip", "Inventarios", "Conteos físicos de mercancía y sus diferencias", ["Inventarios"], `<a class="btn pri" href="#/inventario-nuevo">${ico("plus")} Nuevo inventario</a>`) +
+    `<div class="card">${rows.length ? `<div class="tw"><table class="t"><thead><tr><th>Fecha</th><th>Responsable</th><th class="num">Productos</th><th class="num">Con diferencia</th><th class="num">Costo de mercancía</th><th class="num">Ganancia esperada</th><th>Estado</th></tr></thead><tbody>${rows.map(r =>
+      `<tr class="clk" data-u="${esc(r.uuid_inventario)}"><td>${fDT(r.f_alta)}</td><td>${esc(r.nombre_responsable)}</td><td class="num">${r.productos}</td><td class="num">${r.con_diferencia}</td><td class="num">${money(r.costo_total_mercancia)}</td><td class="num">${money(r.ganancia_esperada)}</td><td><span class="bdg ${r.ajustado ? "soft-ok" : "soft-warn"}">${r.ajustado ? "Aplicado" : "Guardado"}</span></td></tr>`).join("")}</tbody></table></div>`
+      : vacio("Aún no hay inventarios", "Haz un conteo físico para comparar contra el sistema")}</div>`;
+  $$("tr.clk").forEach(tr => tr.onclick = async () => { const d = await api("inventarios/" + encodeURIComponent(tr.dataset.u));
+    openModal(`<div class="mh"><h3>Detalle del inventario</h3><button class="ib" data-close aria-label="Cerrar">${ico("x")}</button></div><div class="tw"><table class="t" style="min-width:0"><thead><tr><th>Producto</th><th class="num">Sistema</th><th class="num">Físico</th><th class="num">Diferencia</th></tr></thead><tbody>${d.map(x =>
+      `<tr><td>${esc(x.nombre_producto)}<div class="hint">${esc(x.cbarras)}</div></td><td class="num">${qty(x.existencia_sistema)}</td><td class="num">${qty(x.existencia_fisica)}</td><td class="num"><span class="bdg ${x.diferencia ? "soft-warn" : "soft-ok"}">${qty(x.diferencia)}</span></td></tr>`).join("")}</tbody></table></div>`, true); });
+};
+PAGES["inventario-nuevo"] = async () => {
+  const lista = [];
+  $("#page").innerHTML = header("plus", "Agregar Inventario", "Cuenta físicamente tus productos y ajusta las existencias", ["Inventarios", "Agregar Inventario"],
+    `<button class="btn" id="iDesc">${ico("trash")} Descartar</button><button class="btn ok" id="iApl">${ico("check")} Aplicar</button>`) +
+    `<div class="card pad" style="margin-bottom:12px"><div class="row-in"><input class="in" id="iq" placeholder="Buscar producto por nombre o código…" autocomplete="off"><button class="btn" id="ib" aria-label="Buscar">${ico("search")}</button></div><div class="res" id="ires" style="margin-top:8px"></div></div>
+    <div id="ilist"></div>`;
+  const pintar = () => {
+    $("#ilist").innerHTML = lista.length ? lista.map((x, i) => { const dif = x.fisico === "" ? null : Math.round((parseFloat(x.fisico) - x.p.existencia) * 1000) / 1000, ok = dif === 0;
+      return `<div class="card pad" style="margin-bottom:10px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;border-left:4px solid ${dif === null ? "var(--line)" : ok ? "var(--ok)" : "var(--bad)"}">
+        ${thumb(x.p, "lg")}
+        <div style="flex:1;min-width:180px"><b>${esc(x.p.nombre_producto)}</b><div class="chips" style="margin-top:4px"><span class="bdg soft">${esc(x.p.cbarras)}</span><span class="bdg soft">DEPT. ${esc(x.p.departamento || "")}</span><span class="bdg soft">PROV. ${esc(x.p.proveedor || "")}</span></div></div>
+        <div><label class="f" for="if${i}">Cantidad física</label><input class="in" id="if${i}" data-i="${i}" inputmode="decimal" style="width:110px" value="${esc(x.fisico)}"></div>
+        <div style="min-width:150px">${dif === null ? '<span class="bdg soft">Sin contar</span>' : `<span class="bdg ${ok ? "soft-ok" : "soft-bad"}">${ico(ok ? "check" : "alert")} ${ok ? "Coincide" : "No coincide"}</span>`}
+          <div class="hint" style="margin-top:6px">Físico <b>${x.fisico === "" ? "—" : qty(x.fisico)}</b> · Sistema <b>${qty(x.p.existencia)}</b> · Diferencia <b>${dif === null ? "—" : qty(dif)}</b></div></div>
+        <button class="btn danger" data-d="${i}">${ico("trash")} Eliminar</button></div>`; }).join("") : `<div class="card">${vacio("Agrega productos para contar", "Busca por nombre o escanea el código de barras")}</div>`;
+    cargarFotos($("#ilist"));
+    $$("#ilist [data-i]").forEach(inp => inp.onchange = () => { lista[+inp.dataset.i].fisico = inp.value.replace(",", "."); pintar(); });
+    $$("#ilist [data-d]").forEach(b => b.onclick = () => { lista.splice(+b.dataset.d, 1); pintar(); });
+  };
+  const buscar = async (enter) => {
+    const q = $("#iq").value.trim(); if (!q) { $("#ires").innerHTML = ""; return; }
+    const vig = ultimo("busca"); const r = await api("productos?q=" + encodeURIComponent(q)); if (!vig()) return; const ex = r.items.find(p => p.cbarras.toUpperCase() === q.toUpperCase());
+    const add = p => { if (!lista.some(x => x.p.uuid_producto_sucursal === p.uuid_producto_sucursal)) lista.unshift({ p, fisico: "" }); $("#iq").value = ""; $("#ires").innerHTML = ""; pintar(); const f = $("#if0"); if (f) f.focus(); };
+    if (enter && (ex || r.items.length === 1)) return add(ex || r.items[0]);
+    $("#ires").innerHTML = r.items.slice(0, 20).map((p, i) => `<div class="it" data-i="${i}"><div style="flex:1"><b>${esc(p.nombre_producto)}</b><div class="hint">${esc(p.cbarras)} · sistema ${qty(p.existencia)}</div></div></div>`).join("") || vacio("Sin resultados", "");
+    $$("#ires .it").forEach(el => el.onclick = () => add(r.items[+el.dataset.i]));
+  };
+  let tq; $("#iq").oninput = () => { clearTimeout(tq); tq = setTimeout(buscar, 250); };
+  $("#iq").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); buscar(true); } };
+  $("#ib").onclick = () => buscar(true);
+  $("#iDesc").onclick = () => location.hash = "#/inventarios";
+  $("#iApl").onclick = async () => {
+    const contados = lista.filter(x => x.fisico !== "" && !isNaN(parseFloat(x.fisico)));
+    if (!contados.length) return toast("Captura la cantidad física de al menos un producto", true);
+    if (!await confirmar("Confirmar guardado y ajuste de inventario", "Guarda y ajusta el inventario. Esta acción no se puede revertir y actualiza las existencias del sistema a los valores registrados.")) return;
+    try { const r = await api("inventarios", { items: contados.map(x => ({ uuid_producto_sucursal: x.p.uuid_producto_sucursal, fisico: x.fisico })) });
+      toast(`Inventario aplicado: ${r.contados} contados, ${r.ajustados} ajustados`); location.hash = "#/inventarios"; } catch (e) { toast(e.message, true); }
+  };
+  pintar(); $("#iq").focus();
+};
+
+// ======================================================================= Bitácora y configuración
+PAGES.bitacora = async () => {
+  const rows = await api("bitacora");
+  $("#page").innerHTML = header("list", "Bitácora", "Todo lo que pasa en Akasia: ventas, turnos, cambios y movimientos desde la nube", ["Bitácora"]) +
+    `<div class="card"><div class="filters"><div><label class="f" for="bq">Buscar</label><input class="in" id="bq" placeholder="Buscar en la bitácora…"></div></div><div id="blist"></div></div>`;
+  const pintar = () => { const q = $("#bq").value.toUpperCase(), f = rows.filter(r => !q || r.descripcion.toUpperCase().includes(q));
+    $("#blist").innerHTML = f.length ? `<div class="tw"><table class="t"><thead><tr><th>Fecha</th><th>Usuario</th><th>Descripción</th></tr></thead><tbody>${f.map(r => `<tr><td style="white-space:nowrap">${fDT(r.fecha)}</td><td>${esc(r.usuario)}</td><td>${/^NUBE PROPIA/.test(r.descripcion) ? '<span class="bdg sky">Nube</span> ' : ""}${esc(r.descripcion.replace(/^NUBE PROPIA - /, ""))}</td></tr>`).join("")}</tbody></table></div>` : vacio(); };
+  $("#bq").oninput = pintar; pintar();
+};
+PAGES.configuracion = async () => {
+  const c = await api("configuracion");
+  const tabla = (titulo, icon, cols, rows, fn) => `<div class="card" style="margin-bottom:16px"><div class="pad" style="border-bottom:1px solid var(--line)"><b>${ico(icon)} ${titulo}</b> <span class="bdg soft">${rows.length}</span></div>
+    ${rows.length ? `<div class="tw"><table class="t" style="min-width:0"><thead><tr>${cols.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr>${fn(r).map(v => `<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : vacio("Sin registros", "")}</div>`;
+  const act = a => `<span class="bdg ${a ? "soft-ok" : "soft"}">${a ? "Activo" : "Inactivo"}</span>`;
+  $("#page").innerHTML = header("gear", "Configuración", "Datos de tu empresa en Akasia (solo lectura)", ["Configuración"]) +
+    `<div class="card pad" style="margin-bottom:16px"><div class="g g3"><div><span class="hint">Empresa</span><div><b>${esc(c.empresa ? c.empresa.nombre_empresa : "")}</b></div></div><div><span class="hint">Sucursal conectada</span><div><b>${esc(INFO.sucursal)}</b></div></div><div><span class="hint">Cambios desde la nube firmados como</span><div><b>${esc(INFO.usuario)}</b></div></div></div></div>
+    ${!EN_CENTRAL && LIC ? `<div class="card pad" style="margin-bottom:16px"><b>${ico("lock")} Licencia de la nube</b>
+      <p style="margin:6px 0 10px">${textoLic(LIC)}</p>
+      <div class="g g2"><div><label class="f" for="cfgCod">Código de este equipo</label><div class="row-in"><input class="in" id="cfgCod" readonly value="${esc(LIC.codigo_equipo)}"><button class="btn" data-copiar="cfgCod">Copiar</button></div><div class="hint">Envíalo a Maxsel para renovar o cambiar tu licencia.</div></div>
+      <div><label class="f" for="cfgLic">Nueva clave de licencia</label><textarea class="in" id="cfgLic" rows="2" placeholder="NUBE1-…" style="min-height:56px;padding:8px 10px;font-family:Consolas,monospace;font-size:12px"></textarea>
+      <div class="err-t" id="cfgLicErr"></div><button class="btn pri" id="cfgLicBtn" style="margin-top:6px">Activar</button></div></div></div>` : ""}
+    ${!EN_CENTRAL ? `<div class="card pad" style="margin-bottom:16px"><b>${ico("swap")} Nube en internet (Tailscale Funnel)</b>
+      <p class="hint" style="margin:6px 0 12px">Con esta dirección ves y manejas tu negocio desde cualquier celular, sin instalar nada. Si cambias de computadora, reinstalas o deja de abrir, toca <b>Activar / actualizar nube</b>.</p>
+      <div class="dg2" style="align-items:center;margin-bottom:0"><div>
+        <label class="f" for="cfgNubeUrl">Dirección de tu nube</label>
+        <div class="row-in"><input class="in" id="cfgNubeUrl" readonly value="${esc(c.url_publica || "")}" placeholder="Aún no publicada"><button class="btn" data-copiar="cfgNubeUrl">Copiar</button></div>
+        <div id="cfgNubeMsg" style="margin-top:10px"></div>
+        <button class="btn pri" id="cfgNubeBtn" style="margin-top:12px">${ico("refresh")} Activar / actualizar nube</button>
+      </div><div id="cfgNubeQR" style="text-align:center"></div></div></div>` : ""}
+    ${!EN_CENTRAL && c.espejo ? `<div class="card pad" style="margin-bottom:16px"><b>${ico("swap")} Espejo en la nube (aunque la computadora esté apagada)</b>
+      <p class="hint" style="margin:6px 0 12px">Una copia de consulta de tus ventas, turnos, movimientos e inventario que se guarda en internet cada pocos minutos. Si la computadora de la tienda se apaga, con este enlace sigues viendo lo último que se envió. Se abre con la misma clave de tu nube y va cifrada.</p>
+      <div class="dg2" style="align-items:center;margin-bottom:0"><div>
+        <label class="f" for="cfgEspUrl">Enlace del espejo</label>
+        <div class="row-in"><input class="in" id="cfgEspUrl" readonly value="${esc(c.espejo.url)}"><button class="btn" data-copiar="cfgEspUrl">Copiar</button></div>
+        <div id="cfgEspMsg" style="margin-top:10px"></div>
+        <button class="btn" id="cfgEspBtn" style="margin-top:12px">${ico("refresh")} Enviar ahora</button>
+      </div><div id="cfgEspQR" style="text-align:center"></div></div></div>` : ""}
+    ${!EN_CENTRAL ? `<div class="card pad" style="margin-bottom:16px"><b>${ico("lock")} Seguridad de tu nube</b>
+      <p class="hint" style="margin:6px 0 12px">Cambia la clave con la que entras a tu nube y a tu espejo. Al cambiarla, los celulares que tenían la clave anterior tendrán que volver a entrar.</p>
+      <div class="g g3"><div><label class="f" for="cfgPinAct">Clave actual</label><input class="in" id="cfgPinAct" type="password" autocomplete="current-password" maxlength="12"></div>
+      <div><label class="f" for="cfgPinNew">Clave nueva</label><input class="in" id="cfgPinNew" type="password" autocomplete="new-password" maxlength="12"></div>
+      <div><label class="f" for="cfgPinOk">Confirmar clave nueva</label><input class="in" id="cfgPinOk" type="password" autocomplete="new-password" maxlength="12"></div></div>
+      <div class="hint" style="margin-top:6px">De 4 a 12 letras o números.</div>
+      <div class="err-t" id="cfgPinErr"></div><button class="btn pri" id="cfgPinBtn" style="margin-top:8px">Cambiar clave</button></div>` : ""}
+    ${!EN_CENTRAL && c.actualizacion ? `<div class="card pad" style="margin-bottom:16px"><b>${ico("refresh")} Versión y actualizaciones</b>
+      <p class="hint" style="margin:6px 0 10px">La nube busca sola versiones nuevas cada 6 horas y se actualiza sin que tengas que hacer nada.</p>
+      <div class="g g3"><div><span class="hint">Versión instalada</span><div><b>${esc(c.version || "")}</b></div></div>
+      <div><span class="hint">Estado</span><div id="cfgActEst">${esc(c.actualizacion.estado || "")}</div></div>
+      <div><span class="hint">Última revisión</span><div id="cfgActRev">${esc(c.actualizacion.revisada || "—")}</div></div></div>
+      <button class="btn" id="cfgActBtn" style="margin-top:12px">${ico("refresh")} Buscar actualización</button>
+      <button class="btn pri hidden" id="cfgActInst" style="margin-top:12px">Instalar versión nueva</button></div>` : ""}
+    ${c.noip && !EN_CENTRAL ? `<div class="card pad" style="margin-bottom:16px"><b>${ico("store")} Acceso por No-IP</b>
+      <div class="g g3" style="margin-top:8px"><div><span class="hint">Dirección</span><div><b>${esc(c.noip.url)}</b></div></div>
+      <div><span class="hint">Estado</span><div>${c.noip.estado === "ok" ? `<span class="bdg soft-ok">Actualizada · IP ${esc(c.noip.ip)}</span>` : `<span class="bdg soft">${esc(c.noip.estado)}</span>`}</div></div>
+      <div><span class="hint">Última actualización</span><div>${esc(c.noip.ultima || "—")}</div></div></div>
+      <p class="hint" style="margin:8px 0 0">${esc(c.noip.upnp || "")}. Por No-IP la conexión es http (sin cifrado); para https usa "Activar / actualizar nube" (Tailscale Funnel).</p></div>` : ""}
+    ${c.clave_agente && !EN_CENTRAL ? `<div class="card pad" style="margin-bottom:16px"><b>${ico("swap")} Conexión a la Nube Central multisucursal</b>
+      <p class="hint" style="margin:6px 0 10px">Para conectar esta tienda a tu central, en la central ve a "Conexión de tiendas" → "Agregar tienda" y copia estos dos datos. No compartas la clave con nadie más.</p>
+      <div class="g g2"><div><label class="f">Dirección de esta tienda</label><div class="row-in"><input class="in" id="cfgUrl" readonly value="${esc(c.url_publica || (location.hostname.endsWith(".ts.net") ? location.origin : ""))}" placeholder="Aún no publicada"><button class="btn" data-copiar="cfgUrl">Copiar</button></div><div class="hint">${c.url_publica ? "Dirección de internet (Tailscale) detectada automáticamente. Esta es la que va en la central." : "Esta tienda aún no está publicada: toca \"Activar / actualizar nube\" arriba y vuelve a abrir esta pantalla."}</div></div>
+      <div><label class="f">Clave de agente</label><div class="row-in"><input class="in" id="cfgClave" readonly type="password" value="${esc(c.clave_agente)}"><button class="btn" id="cfgVer">Ver</button><button class="btn" data-copiar="cfgClave">Copiar</button></div></div></div></div>` : ""}
+    <div class="dg2" style="align-items:start"><div>${tabla("Sucursales", "store", ["Sucursal","Ciudad","Estado"], c.sucursales, r => [esc(r.nombre_sucursal), esc(r.ciudad || "—"), act(r.is_active)])}
+    ${tabla("Usuarios", "users", ["Usuario","Nombre","Tipo","Estado"], c.usuarios, r => [esc(r.username), esc(r.nombre), esc(r.tipo || ""), act(r.is_active)])}
+    ${tabla("Cajas", "card", ["Caja","Departamento","Turno"], c.cajas, r => [esc(r.caja), esc(r.departamento || ""), r.turno_abierto ? '<span class="bdg green">Abierto</span>' : '<span class="bdg gray">Inactivo</span>'])}</div>
+    <div>${tabla("Proveedores", "truck", ["Razón social","RFC","Estado"], c.proveedores, r => [esc(r.razon_social), `<code>${esc(r.rfc || "")}</code>`, act(r.is_active)])}
+    ${tabla("Departamentos y categorías", "list", ["Departamento","Categorías"], c.departamentos, r => [esc(r.departamento), r.categorias])}</div></div>`;
+  $$("[data-copiar]").forEach(b => b.onclick = async () => {
+    const el = $("#" + b.dataset.copiar);
+    try { await navigator.clipboard.writeText(el.value); } catch (e) { const t = el.type; el.type = "text"; el.select(); document.execCommand("copy"); el.type = t; }
+    toast("Copiado");
+  });
+  // nube en internet: dirección, QR y botón para activar/actualizar Tailscale Funnel
+  const pintarNube = r => {
+    const url = (r && r.url) || $("#cfgNubeUrl").value;
+    $("#cfgNubeUrl").value = url || "";
+    let msg;
+    if (r && !r.ok) msg = `<div class="bdg soft-warn" style="white-space:normal;line-height:1.4;display:block;padding:8px 10px">${esc(r.mensaje)}</div>` +
+      (r.enlace ? `<a class="btn" style="margin-top:8px" href="${esc(r.enlace)}" target="_blank" rel="noopener">Abrir enlace</a>` : "");
+    else if (url) msg = `<span class="bdg soft-ok">${ico("check")} Publicada en internet</span>${r && r.hora ? ` <span class="hint">Revisada ${esc(r.hora)}</span>` : ""}`;
+    else if (!c.tailscale) msg = `<span class="hint">Esta computadora aún no tiene Tailscale. Toca el botón para ver qué hacer.</span>`;
+    else msg = `<span class="hint">Aún no publicada. Toca el botón para publicarla.</span>`;
+    $("#cfgNubeMsg").innerHTML = msg;
+    $("#cfgNubeQR").innerHTML = "";
+    if (url && typeof qrcode === "function") {
+      const q = qrcode(0, "M"); q.addData(url); q.make();
+      $("#cfgNubeQR").innerHTML = `<div style="display:inline-block;background:#fff;padding:10px;border-radius:12px;border:1px solid var(--line)">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div><div class="hint" style="margin-top:6px">Escanéalo con el celular</div>`;
+      const svg = $("#cfgNubeQR svg"); if (svg) { svg.style.width = "170px"; svg.style.height = "170px"; svg.style.display = "block"; }
+    }
+  };
+  if ($("#cfgNubeBtn")) {
+    pintarNube(null);
+    $("#cfgNubeBtn").onclick = async () => {
+      const b = $("#cfgNubeBtn"), txt = b.innerHTML; b.disabled = true; b.textContent = "Activando… (puede tardar hasta 30 segundos)";
+      try { const r = await api("nube/activar", {}); pintarNube(r); toast(r.ok ? "Nube publicada" : "Falta un paso: lee el aviso", !r.ok); }
+      catch (e) { toast(e.message, true); }
+      finally { b.disabled = false; b.innerHTML = txt; }
+    };
+  }
+  // espejo en Firebase: enlace, QR y envío manual
+  const qrEn = (sel, url) => {
+    $(sel).innerHTML = "";
+    if (url && typeof qrcode === "function") {
+      const q = qrcode(0, "M"); q.addData(url); q.make();
+      $(sel).innerHTML = `<div style="display:inline-block;background:#fff;padding:10px;border-radius:12px;border:1px solid var(--line)">${q.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}</div><div class="hint" style="margin-top:6px">Escanéalo con el celular</div>`;
+      const svg = $(sel + " svg"); if (svg) { svg.style.width = "170px"; svg.style.height = "170px"; svg.style.display = "block"; }
+    }
+  };
+  const pintarEspejo = e => {
+    if (!$("#cfgEspMsg")) return;
+    $("#cfgEspMsg").innerHTML = e.ultimo ? `<span class="bdg ${e.estado === "Al día" ? "soft-ok" : "soft-warn"}">${esc(e.estado)}</span> <span class="hint">Último envío ${esc(e.ultimo)}</span>`
+      : `<span class="hint">${esc(e.estado)}</span>`;
+    qrEn("#cfgEspQR", e.url);
+  };
+  if (c.espejo && $("#cfgEspBtn")) {
+    pintarEspejo(c.espejo);
+    $("#cfgEspBtn").onclick = async () => { const b = $("#cfgEspBtn"); b.disabled = true;
+      try { pintarEspejo(await api("espejo/enviar", {})); toast("Espejo actualizado"); } catch (e) { toast(e.message, true); } finally { b.disabled = false; } };
+  }
+  // cambiar clave de la nube
+  if ($("#cfgPinBtn")) $("#cfgPinBtn").onclick = async () => {
+    const err = $("#cfgPinErr"); err.textContent = "";
+    const actual = $("#cfgPinAct").value.trim(), nueva = $("#cfgPinNew").value.trim(), confirma = $("#cfgPinOk").value.trim();
+    if (nueva !== confirma) { err.textContent = "La clave nueva y la confirmación no coinciden"; return; }
+    $("#cfgPinBtn").disabled = true;
+    try {
+      await api("nube/clave", { actual, nueva, confirma });
+      PIN = nueva; store.set("pin", nueva);
+      ["#cfgPinAct", "#cfgPinNew", "#cfgPinOk"].forEach(x => $(x).value = "");
+      toast("Clave cambiada. Úsala desde ahora en tus celulares.");
+    } catch (e) { err.textContent = e.message; }
+    finally { $("#cfgPinBtn").disabled = false; }
+  };
+  // actualizaciones
+  const pintarAct = a => { $("#cfgActEst").textContent = a.estado || ""; $("#cfgActRev").textContent = a.revisada || "—"; $("#cfgActInst").classList.toggle("hidden", !a.disponible); };
+  if ($("#cfgActBtn")) {
+    pintarAct(c.actualizacion);
+    $("#cfgActBtn").onclick = async () => { const b = $("#cfgActBtn"); b.disabled = true; b.textContent = "Revisando…";
+      try { pintarAct(await api("actualizacion/buscar", {})); } catch (e) { toast(e.message, true); } finally { b.disabled = false; b.innerHTML = ico("refresh") + " Buscar actualización"; } };
+    $("#cfgActInst").onclick = async () => { const b = $("#cfgActInst"); b.disabled = true; b.textContent = "Descargando e instalando…";
+      try { const a = await api("actualizacion/instalar", {}); pintarAct(a);
+        if (/Reiniciando/.test(a.estado || "")) { toast("Actualizando… la nube vuelve en unos segundos"); setTimeout(() => location.reload(), 20000); }
+      } catch (e) { toast(e.message, true); } finally { b.disabled = false; b.textContent = "Instalar versión nueva"; } };
+  }
+  if ($("#cfgVer")) $("#cfgVer").onclick = () => { const i = $("#cfgClave"); i.type = i.type === "password" ? "text" : "password"; };
+  if ($("#cfgLicBtn")) $("#cfgLicBtn").onclick = async () => { $("#cfgLicErr").textContent = ""; $("#cfgLicBtn").disabled = true;
+    try { if (await activarLic($("#cfgLic").value, $("#cfgLicErr"))) { await revisarLic(); route(); } } finally { $("#cfgLicBtn").disabled = false; } };
+};
+
+// ======================================================================= inicio de sesión
+$("#btnSalir").onclick = () => {
+  if (EN_CENTRAL) { fetch("/central/api/salir", { method: "POST", headers: authHeaders() }).catch(() => {}).finally(() => { store.del("sesion_central"); location.href = "/central"; }); return; }
+  closeModal(); clearInterval(timer); fotoCache.clear(); $("#page").innerHTML = ""; $("#pin").value = ""; logout();
+};
+function logout() { if (EN_CENTRAL) { location.href = "/central"; return; } PIN = ""; store.del("pin"); $("#app").classList.add("hidden"); $("#login").classList.remove("hidden"); $("#pin").focus(); }
+// clave olvidada: solo se puede poner una nueva desde la computadora de la tienda
+$("#olvideLnk").onclick = e => {
+  e.preventDefault();
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  $("#olvideBox").classList.remove("hidden");
+  $("#olvideMsg").innerHTML = local ? "Estás en la computadora de la tienda: puedes poner una clave nueva sin la anterior."
+    : "Por seguridad, la clave olvidada solo se cambia desde la computadora de la tienda: ahí abre <b>http://localhost:8787</b> y toca \"¿Olvidaste tu clave?\". Si no puedes, llama a Maxsel (664 337 5433).";
+  $("#olvideForm").classList.toggle("hidden", !local);
+};
+$("#olvBtn").onclick = async () => {
+  $("#olvErr").textContent = "";
+  const nueva = $("#olvNueva").value.trim(), confirma = $("#olvOk").value.trim();
+  try {
+    const r = await fetch("/api/nube/clave/restablecer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nueva, confirma }) });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || "No se pudo cambiar");
+    $("#pin").value = nueva; $("#olvideBox").classList.add("hidden"); toast("Clave nueva guardada. Ya puedes entrar.");
+  } catch (err) { $("#olvErr").textContent = err.message; }
+};
+$("#loginForm").onsubmit = async e => { e.preventDefault(); PIN = $("#pin").value.trim(); try { await start(); store.set("pin", PIN); } catch (err) { $("#loginErr").textContent = err.message; } };
+async function start() {
+  INFO = await api("info");
+  $("#who").textContent = INFO.usuario; $("#suc").textContent = INFO.sucursal;
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  renderMenu(); route();
+  const lic = INFO.licencia;
+  if (!EN_CENTRAL && lic && lic.dias != null && lic.dias <= 7)
+    toast(`La nube de ${lic.negocio} vence ${lic.dias === 0 ? "hoy" : lic.dias === 1 ? "mañana" : "en " + lic.dias + " días"}. Comunícate con Maxsel para renovarla.`, lic.dias <= 2);
+  else if (!EN_CENTRAL && LIC && LIC.dias != null && LIC.dias <= 7 && LIC.estado !== "desarrollo")
+    toast(`${LIC.estado === "prueba" ? "Tu prueba" : "Tu licencia"} de la nube termina ${LIC.dias === 0 ? "hoy" : LIC.dias === 1 ? "mañana" : "en " + LIC.dias + " días"}. Pide tu licencia a Maxsel (Configuración → Licencia).`, LIC.dias <= 2);
+}
+
+// ======================================================================= licencia de la nube
+let LIC = null;
+const fLic = s => s ? s.split("-").reverse().join("/") : "";
+const textoLic = l => l.estado === "prueba" ? `Periodo de prueba: quedan <b>${l.dias}</b> día${l.dias === 1 ? "" : "s"} (hasta el ${fLic(l.expira)})`
+  : l.estado === "licencia" ? `Licencia de <b>${esc(l.cliente)}</b> · ${l.expira ? "vigente hasta el <b>" + fLic(l.expira) + "</b>" : "<b>permanente</b>"}${l.multisucursal ? " · con multisucursal" : ""}`
+  : l.estado === "desarrollo" ? "Modo desarrollo" : `<span style="color:var(--bad);font-weight:600">${esc(l.motivo || "Sin licencia")}</span>`;
+async function revisarLic() {
+  if (EN_CENTRAL) return true;
+  try { LIC = await fetch("/api/licencia", { cache: "no-store" }).then(r => r.json()); } catch (e) { return true; }
+  $("#licBox").classList.remove("hidden");
+  $("#licCod").value = LIC.codigo_equipo;
+  $("#pinArea").classList.toggle("hidden", !LIC.activa);
+  $("#licAct").classList.toggle("hidden", LIC.activa); $("#licAbrir").classList.toggle("hidden", !LIC.activa);
+  $("#licMsg").innerHTML = textoLic(LIC);
+  return LIC.activa;
+}
+async function activarLic(clave, errEl) {
+  const r = await fetch("/api/licencia/activar", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clave }) });
+  const d = await r.json().catch(() => ({ error: "Respuesta inválida" }));
+  if (!r.ok) { errEl.textContent = d.error || "No se pudo activar"; return false; }
+  toast("Licencia activada: " + (d.expira ? "vigente hasta el " + fLic(d.expira) : "permanente")); return true;
+}
+$("#licAbrir").onclick = () => { $("#licAct").classList.remove("hidden"); $("#licAbrir").classList.add("hidden"); $("#licClave").focus(); };
+$("#licCopiar").onclick = async () => { try { await navigator.clipboard.writeText($("#licCod").value); } catch (e) { $("#licCod").select(); document.execCommand("copy"); } toast("Código copiado"); };
+$("#licBtn").onclick = async () => { $("#licErr").textContent = ""; $("#licBtn").disabled = true;
+  try { if (await activarLic($("#licClave").value, $("#licErr"))) { $("#licClave").value = ""; $("#loginErr").textContent = ""; await revisarLic(); $("#pin").focus(); } }
+  finally { $("#licBtn").disabled = false; } };
+if (EN_CENTRAL) {
+  // dentro de la central: botón para regresar y la sesión del usuario en lugar del PIN
+  const v = document.createElement("a"); v.href = "/central"; v.className = "btn"; v.innerHTML = ico("left") + " Central";
+  $("#top").insertBefore(v, $("#top").children[1]);
+  start().catch(e => toast(e.message, true));
+} else revisarLic().then(ok => { if (ok && PIN) start().catch(() => logout()); else logout(); });
+</script>
+</body>
+</html>

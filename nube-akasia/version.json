@@ -1,0 +1,22 @@
+{
+ "version": "2.7.0",
+ "fecha": "2026-12-12",
+ "notas": "Espejo en Firebase, cambio de clave, actualizaciones automaticas, arranque mas confiable y TLS 1.2",
+ "archivos": [
+  {
+   "ruta": "MaxselNube.exe",
+   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.7.0/MaxselNube.exe",
+   "sha256": "324247f9fbfe98162f9f873e3ad7a2da8ea0a09c016c31cd22deb71faf46b312"
+  },
+  {
+   "ruta": "wwwroot/index.html",
+   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.7.0/index.html",
+   "sha256": "bc8c1a8fefdbd9f898c8e723c4b7ffdcc6dcc9168dda80d2a1cc98224a45edb0"
+  },
+  {
+   "ruta": "wwwroot/central.html",
+   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.7.0/central.html",
+   "sha256": "71ef910774c1b27956e355e96fa8ce6c25c98c0127b302f59bfcad73f41f3c7b"
+  }
+ ]
+}

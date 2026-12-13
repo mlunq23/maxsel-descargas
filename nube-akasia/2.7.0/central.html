@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b2636">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Maxsel Central">
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/icono-192.png">
+<title>Maxsel POS Nube Central</title>
+<style>
+:root{--side:#1b2636;--side-2:#243246;--side-ink:#c3cddb;--pri:#1a9ad6;--pri-2:#1287c0;--pri-soft:#e3f3fb;--bg:#eef2f6;--card:#fff;--ink:#1f2937;--muted:#6b7280;--line:#e4e8ee;--head:#f6f8fb;
+--ok:#16a34a;--ok-soft:#dcfce7;--ok-ink:#15803d;--bad:#dc2626;--bad-soft:#fee2e2;--warn:#d97706;--warn-soft:#fef3c7;--blue:#2563eb;--gray-b:#64748b;--brand:#e07a3c;--r:10px;--sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.06)}
+[data-theme=dark]{--side:#0f1722;--side-2:#1a2433;--bg:#111827;--card:#1a2230;--ink:#e5e7eb;--muted:#9ca3af;--line:#2a3445;--head:#1f2938;--pri-soft:#12354a;--ok-soft:#123524;--ok-ink:#4ade80;--bad-soft:#3b1515;--warn-soft:#3a2a0a;--sh:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}a{color:var(--pri);text-decoration:none}
+svg.i{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.hidden{display:none!important}
+#side{position:fixed;inset:0 auto 0 0;width:240px;background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;z-index:40;transition:transform .2s}
+#side .brand{display:flex;align-items:center;gap:10px;padding:16px 18px 10px;color:#fff}#side .brand img{width:44px;height:44px;border-radius:8px}
+#side .brand b{display:block;font-size:17px;font-weight:800;letter-spacing:.04em}#side .brand small{display:block;color:var(--brand);font-size:10.5px;font-weight:700;letter-spacing:.08em}
+#side .who{padding:6px 18px 12px;color:#e2e8f0;font-weight:600;font-size:13px}#side .who span{display:block;color:var(--side-ink);font-weight:400;font-size:12px}
+#side nav{flex:1;overflow-y:auto;padding:4px 8px 12px}
+.mi{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0 10px;border-radius:8px;color:var(--side-ink)}.mi:hover,.mi.act{background:var(--side-2);color:#fff}
+.mi .n{margin-left:auto;background:var(--brand);color:#fff;border-radius:10px;font-size:11px;padding:1px 7px;font-weight:700}
+.sep{font-size:11px;letter-spacing:.08em;color:#7d8da3;padding:14px 12px 4px;text-transform:uppercase}
+#wrap{margin-left:240px;min-height:100vh;display:flex;flex-direction:column}
+#top{position:sticky;top:0;z-index:30;height:56px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 16px}
+.ib{width:40px;height:40px;border:0;border-radius:8px;background:none;display:grid;place-items:center;cursor:pointer;color:var(--ink)}.ib:hover{background:var(--head)}
+#page{padding:16px;max-width:1500px;width:100%}#scrim{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:35;display:none}
+@media(max-width:1023px){#side{transform:translateX(-100%)}body.menu #side{transform:none}body.menu #scrim{display:block}#wrap{margin-left:0}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}.pad{padding:16px}
+.ph{display:flex;align-items:flex-start;gap:12px;padding:16px;margin-bottom:16px;flex-wrap:wrap}.ph .ico{color:var(--pri)}.ph .ico svg{width:28px;height:28px}
+.ph h1{font-size:16px;margin:0}.sub2{color:var(--muted);font-size:12px}.ph .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap;color:var(--ink)}
+.btn:hover{background:var(--head)}.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}.btn.danger{color:var(--bad);border-color:#f5c2c2}
+.btn.lg{min-height:46px;font-size:15px}.btn[disabled]{opacity:.5;pointer-events:none}
+.bdg{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:6px;font-size:12px;font-weight:600;white-space:nowrap}
+.b-gris{background:var(--head);color:var(--muted);border:1px solid var(--line)}.b-azul{background:var(--pri-soft);color:var(--pri-2)}.b-ok{background:var(--ok-soft);color:var(--ok-ink)}.b-mal{background:var(--bad-soft);color:var(--bad)}.b-aviso{background:var(--warn-soft);color:var(--warn)}
+label.f{display:block;font-size:12px;font-weight:600;margin:0 0 5px}
+.in{width:100%;min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px}textarea.in{padding:8px 10px;min-height:64px}
+.in:focus,.btn:focus-visible{outline:2px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:1px}
+.g{display:grid;gap:12px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:760px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.tw{overflow-x:auto}table.t{width:100%;border-collapse:collapse;min-width:620px}
+.t th{background:var(--head);color:var(--muted);font-weight:600;font-size:12px;text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.t td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:middle}.t tr:last-child td{border-bottom:0}.t tr.clk{cursor:pointer}.t tr.clk:hover td{background:var(--head)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.t th.num{text-align:right}
+.empty{padding:32px 12px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--ink);font-size:15px;margin-bottom:4px}
+.filters{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line)}.filters>div{min-width:150px;flex:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}.kpi{padding:14px}.kpi span{display:block;color:var(--muted);font-size:12px}.kpi b{font-size:22px}
+.tiendas{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-bottom:16px}
+.res{max-height:260px;overflow:auto;border-top:1px solid var(--line)}.res .it{display:flex;gap:10px;align-items:center;padding:9px 14px;border-bottom:1px solid var(--line);cursor:pointer}.res .it:hover{background:var(--head)}
+.tl{border-left:2px solid var(--line);margin-left:8px;padding-left:16px}.tl .ev{position:relative;padding:0 0 14px}.tl .ev:before{content:"";position:absolute;left:-22px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--pri)}
+.tl .ev b{display:block}.mb{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}.mb.open{display:flex}
+.md{background:var(--card);border-radius:12px;width:100%;max-width:560px;max-height:92vh;overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.25)}.md.wide{max-width:900px}
+.md .mh{display:flex;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}.md .mh h3{margin:0;font-size:15px;flex:1}.md .mc{padding:16px}.md .mf{display:flex;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}
+#toast{position:fixed;right:16px;bottom:16px;z-index:80;display:flex;flex-direction:column;gap:8px}#toast div{background:#111827;color:#fff;padding:10px 14px;border-radius:8px;max-width:360px;font-size:13px}#toast div.err{background:var(--bad)}
+.err-t{color:var(--bad);font-size:12px;margin-top:6px}
+#login{min-height:100vh;display:grid;place-items:center;padding:16px;background:linear-gradient(135deg,#1e3a8a,#1a9ad6)}#login .card{width:100%;max-width:380px;padding:28px}
+.spin{width:28px;height:28px;border:3px solid var(--pri-soft);border-top-color:var(--pri);border-radius:50%;animation:sp .8s linear infinite;margin:0 auto 8px}@keyframes sp{to{transform:rotate(360deg)}}
+.qty{width:96px}.chk{display:flex;gap:8px;align-items:center}
+#aviso{margin:12px 16px 0;padding:10px 14px;border-radius:8px;background:var(--warn-soft);color:var(--warn);font-weight:600}#aviso.mal{background:var(--bad-soft);color:var(--bad)}
+#topMid select{max-width:280px}.neg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}.neg .card{display:flex;flex-direction:column}
+.neg .acts2{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:12px}.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+@media print{#side,#top,.no-print{display:none!important}#wrap{margin:0}.card{box-shadow:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<section id="login" class="hidden">
+  <form class="card" id="fLogin">
+    <img src="/logo.png" alt="Maxsel Sistemas de Punto de Venta" style="width:100%;max-width:300px;display:block;margin:0 auto 8px">
+    <div style="text-align:center;font-weight:800;font-size:18px">Nube Central <span style="color:var(--brand)">multisucursal</span></div>
+    <div id="lPaso1"><label class="f" for="lU" style="margin-top:16px">Usuario</label><input class="in" id="lU" autocomplete="username" autocapitalize="none">
+      <label class="f" for="lC" style="margin-top:10px">Contraseña</label><input class="in" id="lC" type="password" autocomplete="current-password"></div>
+    <div id="lPaso2" class="hidden"><p class="sub2" style="margin:14px 0 4px">Por seguridad cambia tu contraseña (mínimo 8 caracteres).</p>
+      <label class="f" for="lN">Contraseña nueva</label><input class="in" id="lN" type="password" autocomplete="new-password">
+      <label class="f" for="lN2" style="margin-top:10px">Repite la contraseña nueva</label><input class="in" id="lN2" type="password" autocomplete="new-password"></div>
+    <div class="err-t" id="lErr"></div>
+    <button class="btn pri lg" style="width:100%;margin-top:14px" id="lBtn">Entrar</button>
+  </form>
+</section>
+<div id="app" class="hidden">
+  <aside id="side"><div class="brand"><img src="/icono.png" alt="Maxsel"><div><b>MAXSEL POS</b><small>NUBE CENTRAL</small></div></div>
+    <div class="who" id="who"></div><nav id="menu"></nav></aside>
+  <div id="scrim"></div>
+  <div id="wrap"><header id="top"><button class="ib" id="bMenu" aria-label="Menú">☰</button><div style="flex:1;min-width:0" id="topMid"></div>
+    <button class="ib" id="bRef" aria-label="Actualizar">⟳</button><button class="ib" id="bTema" aria-label="Modo oscuro">◐</button><button class="btn" id="bSalir">Salir</button></header>
+    <div id="aviso" class="hidden"></div><main id="page"></main></div>
+</div>
+<div class="mb" id="modal"><div class="md" id="md" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money = n => "$" + Number(n || 0).toLocaleString("es-MX", {minimumFractionDigits:2, maximumFractionDigits:2});
+const qty = n => n == null ? "—" : Number(n).toLocaleString("es-MX", {maximumFractionDigits:3});
+const hoy = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+const MES = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const fD = s => { if (!s) return "—"; const [y,m,d] = s.slice(0,10).split("-"); return `${+d} ${MES[+m-1]} ${y}`; };
+const fDT = s => { if (!s) return "—"; const [f, h] = s.split(" "); const [y,m,d] = f.split("-"); let hh = +h.slice(0,2); const ap = hh < 12 ? "a.m." : "p.m."; hh = hh % 12 || 12; return `${+d} ${MES[+m-1]} ${y}, ${hh}:${h.slice(3,5)}:${h.slice(6,8)} ${ap}`; };
+const store = { get(k){ try{return localStorage.getItem(k)}catch(e){return null} }, set(k,v){ try{localStorage.setItem(k,v)}catch(e){} }, del(k){ try{localStorage.removeItem(k)}catch(e){} } };
+const loading = () => `<div class="empty"><div class="spin"></div>Cargando…</div>`;
+const vacio = (t, s = "") => `<div class="empty"><b>${esc(t)}</b>${esc(s)}</div>`;
+function toast(m, e) { const d = document.createElement("div"); if (e) d.className = "err"; d.textContent = m; $("#toast").appendChild(d); setTimeout(() => d.remove(), 4500); }
+let TOK = store.get("sesion_central") || "", YO = null, TIENDAS = [], NEGOCIOS = [];
+// el administrador Maxsel puede trabajar con un solo negocio a la vez (0 = todos)
+let NEG = +(store.get("negocio_sel") || 0);
+const qNeg = (sep = "?") => YO && YO.super && NEG ? sep + "negocio=" + NEG : "";
+const cargarTiendas = async () => { TIENDAS = await api("tiendas" + qNeg()); return TIENDAS; };
+async function api(path, body) {
+  const o = { headers: { "X-Sesion": TOK } };
+  if (body !== undefined) { o.method = "POST"; o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
+  const r = await fetch("/central/api/" + path, o);
+  const d = await r.json().catch(() => ({ error: "Respuesta inválida" }));
+  if (r.status === 401) { salir(true); if (d.error) $("#lErr").textContent = d.error; throw new Error(d.error || "Inicia sesión"); }
+  if (r.status === 428) { mostrarLogin(true); throw new Error(d.error); }
+  if (r.status === 402) throw new Error((d.error || "Sin licencia") + " Para activarla abre " + location.origin + "/ → Activar licencia.");
+  if (!r.ok) throw new Error(d.error || "Error " + r.status);
+  return d;
+}
+function openModal(h, wide) { $("#md").className = "md" + (wide ? " wide" : ""); $("#md").innerHTML = h; $("#modal").classList.add("open"); const f = $("#md input:not([type=checkbox]),#md select,#md textarea"); if (f) setTimeout(() => f.focus(), 50); }
+function closeModal() { $("#modal").classList.remove("open"); }
+$("#modal").onclick = e => { if (e.target.id === "modal" || e.target.closest("[data-close]")) closeModal(); };
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
+const header = (ico, t, s, acts = "") => `<div class="card ph"><div class="ico" style="font-size:24px">${ico}</div><div><h1>${esc(t)}</h1><div class="sub2">${esc(s)}</div></div><div class="acts">${acts}</div></div>`;
+const nTienda = id => (TIENDAS.find(t => t.id == id) || {}).nombre || "—";
+const puede = (rolOk, tienda) => YO && rolOk.includes(YO.rol) && (tienda == null || YO.rol === "dueno" || YO.tiendas === "*" || YO.tiendas.split(",").includes(String(tienda)));
+const ESTADOS = { borrador:["Borrador","b-gris"], enviada:["Enviada","b-azul"], aprobada:["Aprobada","b-ok"], rechazada:["Rechazada","b-mal"], cancelada:["Cancelada","b-mal"], cancelado:["Cancelado","b-mal"],
+  en_transito:["En tránsito","b-aviso"], recibido:["Recibido","b-ok"], recibido_dif:["Recibido con diferencias","b-aviso"], parcial:["Recibida parcial","b-aviso"], recibida:["Recibida","b-ok"], cerrada:["Cerrada","b-gris"] };
+const est = e => `<span class="bdg ${(ESTADOS[e]||[e,"b-gris"])[1]}">${esc((ESTADOS[e]||[e])[0])}</span>`;
+const TIPOS = { REQ:["Requisición","Requisiciones","📝"], TRA:["Traspaso","Traspasos / embarques","🚚"], OC:["Orden de compra","Órdenes de compra","🧾"] };
+
+// ------------------------------------------------------------------ sesión
+function mostrarLogin(cambiar) {
+  $("#app").classList.add("hidden"); $("#login").classList.remove("hidden");
+  $("#lPaso1").classList.toggle("hidden", !!cambiar); $("#lPaso2").classList.toggle("hidden", !cambiar);
+  $("#lBtn").textContent = cambiar ? "Guardar contraseña" : "Entrar"; $("#lErr").textContent = "";
+  setTimeout(() => (cambiar ? $("#lN") : $("#lU")).focus(), 50);
+}
+let claveTemporal = "";
+$("#fLogin").onsubmit = async e => {
+  e.preventDefault(); $("#lErr").textContent = ""; $("#lBtn").disabled = true;
+  try {
+    if (!$("#lPaso2").classList.contains("hidden")) {
+      if ($("#lN").value !== $("#lN2").value) throw new Error("Las contraseñas no coinciden");
+      await api("cambiar-clave", { actual: claveTemporal || prompt("Contraseña actual") || "", nueva: $("#lN").value });
+      toast("Contraseña actualizada"); await iniciar();
+    } else {
+      const r = await fetch("/central/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usuario: $("#lU").value, clave: $("#lC").value }) });
+      const d = await r.json(); if (!r.ok) throw new Error(d.error + (r.status === 402 ? " Para activarla abre " + location.origin + "/ → Activar licencia." : ""));
+      TOK = d.token; store.set("sesion_central", TOK); claveTemporal = $("#lC").value; $("#lC").value = "";
+      if (d.cambiar_clave) mostrarLogin(true); else await iniciar();
+    }
+  } catch (er) { $("#lErr").textContent = er.message; } finally { $("#lBtn").disabled = false; }
+};
+async function salir(silencioso) { if (!silencioso) try { await api("salir", {}); } catch (e) {} TOK = ""; store.del("sesion_central"); mostrarLogin(false); }
+$("#bSalir").onclick = () => salir();
+$("#bMenu").onclick = () => document.body.classList.toggle("menu"); $("#scrim").onclick = () => document.body.classList.remove("menu");
+$("#bTema").onclick = () => { const d = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; document.documentElement.dataset.theme = d; store.set("theme", d); };
+document.documentElement.dataset.theme = store.get("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+$("#bRef").onclick = () => route();
+
+async function iniciar() {
+  YO = await api("yo"); if (YO.cambiar_clave) return mostrarLogin(true);
+  if (YO.super) { NEGOCIOS = (await api("negocios")).negocios; if (NEG && !NEGOCIOS.some(n => n.id == NEG)) { NEG = 0; store.del("negocio_sel"); } }
+  await cargarTiendas();
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  $("#who").innerHTML = `${esc(YO.nombre)}<span>${YO.super ? "Administrador Maxsel" : esc({dueno:"Dueño",encargado:"Encargado",almacenista:"Almacenista",consulta:"Solo consulta"}[YO.rol])}${YO.negocio ? " · " + esc(YO.negocio.nombre) : ""}</span>`;
+  // aviso de vencimiento para el negocio (7 días antes)
+  const av = $("#aviso"), dn = YO.negocio && YO.negocio.dias;
+  if (YO.negocio && dn != null && dn <= 7) { av.className = dn <= 2 ? "mal" : ""; av.textContent = `⏰ Tu nube vence ${dn === 0 ? "hoy" : dn === 1 ? "mañana" : "en " + dn + " días"} (${fD(YO.negocio.vence)}). Comunícate con Maxsel para renovarla y no perder el acceso.`; }
+  else av.className = "hidden";
+  pintarSelNeg();
+  menu(); route();
+}
+function pintarSelNeg() {
+  if (!YO.super) { $("#topMid").innerHTML = ""; return; }
+  $("#topMid").innerHTML = `<select class="in" id="selNeg" aria-label="Negocio con el que trabajas"><option value="0">Todos los negocios</option>${NEGOCIOS.map(n => `<option value="${n.id}" ${n.id == NEG ? "selected" : ""}>${esc(n.nombre)}${n.estado !== "activa" ? " (" + n.estado + ")" : ""}</option>`).join("")}</select>`;
+  $("#selNeg").onchange = async e => { NEG = +e.target.value; store.set("negocio_sel", NEG); await cargarTiendas(); menu(); route(); };
+}
+async function menu(cuentas) {
+  const it = (r, t, ico, n) => `<a class="mi" href="#/${r}" data-r="${r}">${ico}<span>${t}</span>${n ? `<span class="n">${n}</span>` : ""}</a>`;
+  cuentas = cuentas || {};
+  $("#menu").innerHTML = it("panel","Panel general","📊") + it("existencias","Existencias por tienda","📦") +
+    `<div class="sep">Mercancía</div>` + it("lista/REQ","Requisiciones","📝", cuentas.REQ) + it("lista/TRA","Traspasos / embarques","🚚", cuentas.TRA) +
+    (YO.rol === "dueno" || YO.rol === "encargado" ? it("lista/OC","Órdenes de compra","🧾", cuentas.OC) : "") + it("recepciones","Recepciones","📥") +
+    `<div class="sep">Tiendas</div>` + TIENDAS.map(t => `<a class="mi" href="/t/${t.id}/">🏬<span>${esc(t.nombre)}</span><span style="margin-left:auto;font-size:10px">${t.en_linea ? "🟢" : "🔴"}</span></a>`).join("") +
+    `<div class="sep">Administración</div>` + (YO.super ? it("negocios","Negocios y licencias","🏢") : "") + it("tiendas","Conexión de tiendas","🔌") + (YO.rol === "dueno" ? it("usuarios","Usuarios","👥") : "") + (YO.rol !== "almacenista" && YO.rol !== "consulta" ? it("auditoria","Auditoría","🕵️") : "");
+  marcar();
+}
+function marcar() { const r = location.hash.replace(/^#\/?/, "") || "panel"; $$("#menu [data-r]").forEach(a => a.classList.toggle("act", r === a.dataset.r || r.startsWith(a.dataset.r + "/"))); }
+
+// ------------------------------------------------------------------ rutas
+const P = {};
+async function route() {
+  if (!YO) return;
+  const [r, a, b] = (location.hash.replace(/^#\/?/, "") || "panel").split("/");
+  document.body.classList.remove("menu"); marcar();
+  $("#page").innerHTML = loading(); scrollTo(0, 0);
+  try { await (P[r] || P.panel)(a, b); } catch (e) { $("#page").innerHTML = `<div class="card">${vacio("No se pudo cargar", e.message)}</div>`; }
+}
+addEventListener("hashchange", route);
+
+// ------------------------------------------------------------------ panel general
+P.panel = async () => {
+  const d = await api("panel?fecha=" + hoy() + qNeg("&"));
+  await cargarTiendas();
+  const on = d.tiendas.filter(t => t.en_linea);
+  const s = on.reduce((a, t) => { const k = t.dashboard.kpis, f = t.dashboard.flujo; a.v += k.ventas; a.t += +k.transacciones; a.g += f.ganancia; a.p += k.productos; return a; }, { v: 0, t: 0, g: 0, p: 0 });
+  const pe = d.pendientes, nPe = pe.por_recibir.length + pe.por_aprobar.length + pe.por_surtir.length + pe.con_problema.length;
+  menu({ TRA: pe.por_recibir.length + pe.por_surtir.length || "", REQ: pe.por_aprobar.length || "", OC: pe.compras_abiertas.length || "" });
+  const lista = (titulo, docs, txt) => docs.length ? `<div class="card" style="margin-bottom:12px"><div class="pad" style="border-bottom:1px solid var(--line)"><b>${titulo}</b> <span class="bdg b-aviso">${docs.length}</span></div><div class="tw"><table class="t" style="min-width:0"><tbody>${docs.map(x =>
+    `<tr class="clk" data-doc="${x.id}"><td><b>${esc(x.folio)}</b><div class="sub2">${txt(x)}</div></td><td>${est(x.estado)}</td><td class="sub2">${fDT(x.enviado || x.creado)}</td></tr>`).join("")}</tbody></table></div></div>` : "";
+  $("#page").innerHTML = header("📊", "Panel general", "Todas tus tiendas en tiempo real · hoy") +
+    `<div class="kpis"><div class="card kpi"><span>Ventas de hoy (todas)</span><b>${money(s.v)}</b></div><div class="card kpi"><span>Tickets</span><b>${qty(s.t)}</b></div>
+     <div class="card kpi"><span>Ganancia estimada</span><b>${money(s.g)}</b></div><div class="card kpi"><span>Tiendas en línea</span><b>${on.length} / ${d.tiendas.length}</b></div></div>
+    <div class="tiendas">${d.tiendas.map(t => t.en_linea ? `<div class="card pad"><div style="display:flex;align-items:center;gap:8px"><b style="font-size:15px">🏬 ${esc(t.nombre)}</b><span class="bdg b-ok" style="margin-left:auto">En línea</span></div>
+      <div style="font-size:24px;font-weight:800;margin:8px 0 2px">${money(t.dashboard.kpis.ventas)}</div><div class="sub2">${qty(t.dashboard.kpis.transacciones)} tickets · ganancia ${money(t.dashboard.flujo.ganancia)}</div>
+      <div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap"><span class="bdg ${t.inventario.agotados > 0 ? "b-mal" : "b-gris"}">${qty(t.inventario.agotados)} agotados</span><span class="bdg ${t.inventario.bajos > 0 ? "b-aviso" : "b-gris"}">${qty(t.inventario.bajos)} bajo mínimo</span><span class="bdg b-gris">Inventario ${money(t.inventario.valor_inventario)}</span></div>
+      <a class="btn" href="/t/${t.id}/" style="width:100%">Abrir tienda</a></div>`
+      : `<div class="card pad"><b style="font-size:15px">🏬 ${esc(t.nombre)}</b> <span class="bdg b-mal">Sin conexión</span><div class="sub2" style="margin-top:8px">${esc(t.error || "")}</div></div>`).join("")}</div>
+    ${nPe ? "" : `<div class="card pad" style="margin-bottom:12px">✅ No tienes pendientes.</div>`}
+    ${lista("📥 Por recibir en tu tienda", pe.por_recibir, x => `${esc(x.origen)} → ${esc(x.destino)}`)}
+    ${lista("✋ Requisiciones por aprobar", pe.por_aprobar, x => `${esc(x.destino)} pide a ${esc(x.origen)}`)}
+    ${lista("📦 Traspasos por surtir y enviar", pe.por_surtir, x => `${esc(x.origen)} → ${esc(x.destino)}`)}
+    ${lista("🧾 Compras por recibir", pe.compras_abiertas, x => `${esc(x.proveedor)} → ${esc(x.destino)}`)}
+    ${lista("⚠️ Movimientos pendientes de aplicar en tienda", pe.con_problema, x => `${esc(x.origen || "")} ${x.origen ? "→" : ""} ${esc(x.destino || "")}`)}`;
+  $$("[data-doc]").forEach(r => r.onclick = () => location.hash = "#/doc/" + r.dataset.doc);
+};
+
+// ------------------------------------------------------------------ existencias comparadas
+P.existencias = async () => {
+  $("#page").innerHTML = header("📦", "Existencias por tienda", "Busca un producto y compara su existencia en todas tus tiendas") +
+    `<div class="card"><div class="filters"><div><label class="f" for="xq">Buscar producto</label><input class="in" id="xq" placeholder="Nombre o código de barras…"></div><div style="flex:0"><button class="btn pri" id="xb">Buscar</button></div></div><div id="xl">${vacio("Escribe para buscar", "Se consulta cada tienda en vivo")}</div></div>`;
+  const buscar = async () => {
+    const q = $("#xq").value.trim(); if (q.length < 2) return;
+    $("#xl").innerHTML = loading();
+    const d = await api("existencias?q=" + encodeURIComponent(q) + qNeg("&"));
+    $("#xl").innerHTML = (d.tiendas.some(t => !t.en_linea) ? `<div class="pad sub2">⚠️ Sin conexión: ${d.tiendas.filter(t => !t.en_linea).map(t => esc(t.nombre)).join(", ")}</div>` : "") +
+      (d.productos.length ? `<div class="tw"><table class="t"><thead><tr><th>Código</th><th>Producto</th>${d.tiendas.map(t => `<th class="num">${esc(t.nombre)}</th>`).join("")}<th class="num">Total</th><th></th></tr></thead><tbody>${d.productos.map(p => {
+        let tot = 0; const celdas = d.tiendas.map(t => { const x = p.tiendas[t.id]; if (!x) return `<td class="num sub2">no existe</td>`; tot += +x.existencia;
+          return `<td class="num"><span class="bdg ${x.existencia <= 0 ? "b-mal" : (x.inv_min > 0 && x.existencia <= x.inv_min ? "b-aviso" : "b-gris")}">${qty(x.existencia)}</span><div class="sub2">${money(x.precio_venta)}</div></td>`; }).join("");
+        return `<tr><td>${esc(p.cbarras)}</td><td><b>${esc(p.nombre)}</b></td>${celdas}<td class="num"><b>${qty(tot)}</b></td><td>${puede(["dueno","encargado","almacenista"]) ? `<button class="btn" data-tr="${esc(p.cbarras)}" data-n="${esc(p.nombre)}">🚚 Traspasar</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div>`
+      : vacio("Sin resultados"));
+    $$("[data-tr]").forEach(b => b.onclick = () => { PREVIO = [{ cbarras: b.dataset.tr, nombre: b.dataset.n, cantidad: 1 }]; location.hash = "#/nuevo/TRA"; });
+  };
+  $("#xb").onclick = buscar; $("#xq").onkeydown = e => { if (e.key === "Enter") buscar(); }; $("#xq").focus();
+};
+
+// ------------------------------------------------------------------ listas de documentos
+P.lista = async (tipo) => {
+  const docs = await api("documentos?tipo=" + tipo);
+  const nuevoOk = tipo === "OC" ? puede(["dueno","encargado"]) : puede(["dueno","encargado","almacenista"]);
+  $("#page").innerHTML = header(TIPOS[tipo][2], TIPOS[tipo][1], tipo === "REQ" ? "Una tienda pide mercancía a otra; la que surte la aprueba y se genera el traspaso" : tipo === "TRA" ? "Envíos de mercancía entre tiendas con recepción y conteo" : "Pedidos a proveedores y su recepción con factura",
+    nuevoOk ? `<a class="btn pri" href="#/nuevo/${tipo}">＋ Nueva ${TIPOS[tipo][0].toLowerCase()}</a>` : "") +
+    `<div class="card"><div class="filters"><div><label class="f" for="fe">Estado</label><select class="in" id="fe"><option value="">Todos</option>${[...new Set(docs.map(d => d.estado))].map(e => `<option value="${e}">${esc((ESTADOS[e]||[e])[0])}</option>`).join("")}</select></div>
+     <div><label class="f" for="ft">Tienda</label><select class="in" id="ft"><option value="">Todas</option>${TIENDAS.map(t => `<option value="${t.id}">${esc(t.nombre)}</option>`).join("")}</select></div><div style="flex:2"><label class="f" for="fq">Buscar</label><input class="in" id="fq" placeholder="Folio o proveedor…"></div></div><div id="dl"></div></div>`;
+  const pintar = () => {
+    const e = $("#fe").value, t = $("#ft").value, q = $("#fq").value.toUpperCase();
+    const f = docs.filter(d => (!e || d.estado === e) && (!t || d.tienda_origen == t || d.tienda_destino == t) && (!q || (d.folio + " " + (d.proveedor || "")).toUpperCase().includes(q)));
+    $("#dl").innerHTML = f.length ? `<div class="tw"><table class="t"><thead><tr><th>Folio</th><th>${tipo === "OC" ? "Proveedor" : "Origen"}</th><th>Destino</th><th>Estado</th><th class="num">Productos</th><th class="num">Total</th><th>Creado</th><th>Recibido</th></tr></thead><tbody>${f.map(d =>
+      `<tr class="clk" data-id="${d.id}"><td><b>${esc(d.folio)}</b>${d.pendientes_aplicar > 0 ? ' <span class="bdg b-aviso" title="Movimiento pendiente de aplicar en tienda">⏳</span>' : ""}</td><td>${esc(tipo === "OC" ? d.proveedor : d.origen)}</td><td>${esc(d.destino)}</td><td>${est(d.estado)}</td>
+      <td class="num">${d.partidas}</td><td class="num">${money(d.total)}</td><td>${fDT(d.creado)}<div class="sub2">${esc(d.creado_por)}</div></td><td>${d.recibido ? fDT(d.recibido) + `<div class="sub2">${esc(d.recibido_por)}</div>` : "—"}</td></tr>`).join("")}</tbody></table></div>` : vacio("No hay documentos", nuevoOk ? "Crea el primero con el botón de arriba" : "");
+    $$("#dl [data-id]").forEach(r => r.onclick = () => location.hash = "#/doc/" + r.dataset.id);
+  };
+  $("#fe").onchange = $("#ft").onchange = pintar; $("#fq").oninput = pintar; pintar();
+};
+
+// ------------------------------------------------------------------ nuevo documento
+let PREVIO = null;
+P.nuevo = async (tipo) => {
+  const lineas = PREVIO || []; PREVIO = null;
+  const mis = TIENDAS.filter(t => puede(["dueno","encargado","almacenista"], t.id));
+  const opts = (arr, sel) => arr.map(t => `<option value="${t.id}" ${t.id == sel ? "selected" : ""}>${esc(t.nombre)}${t.en_linea ? "" : " (sin conexión)"}</option>`).join("");
+  const tO = tipo === "TRA" ? mis : TIENDAS, tD = tipo === "REQ" || tipo === "OC" ? mis : TIENDAS;
+  $("#page").innerHTML = header(TIPOS[tipo][2], "Nueva " + TIPOS[tipo][0].toLowerCase(), tipo === "REQ" ? "Pide mercancía a otra tienda" : tipo === "TRA" ? "Envía mercancía a otra tienda" : "Pedido a proveedor") +
+    `<div class="g" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start" id="ng">
+     <div class="card"><div class="pad" style="padding-bottom:8px"><label class="f" id="nbLbl">Agregar productos</label><div style="display:flex"><input class="in" id="nq" placeholder="Busca por nombre o escanea el código…" autocomplete="off"><button class="btn" id="nb">Buscar</button></div></div><div class="res" id="nres"></div><div id="nl"></div></div>
+     <div class="card pad">
+      ${tipo !== "OC" ? `<label class="f" for="no">${tipo === "REQ" ? "Tienda que surte (a quién le pides)" : "Tienda que envía (origen)"}</label><select class="in" id="no">${opts(tO, tO[0] && tO[0].id)}</select>` : ""}
+      <label class="f" for="nd" style="margin-top:10px">${tipo === "REQ" ? "Tienda que pide (destino)" : tipo === "TRA" ? "Tienda que recibe (destino)" : "Tienda que recibe la compra"}</label><select class="in" id="nd">${opts(tD, (tD.find(t => tipo === "TRA" ? t.id != (tO[0]||{}).id : true) || {}).id)}</select>
+      ${tipo === "OC" ? `<label class="f" for="np" style="margin-top:10px">Proveedor</label><input class="in" id="np" list="npl" maxlength="150"><datalist id="npl"></datalist><label class="f" for="nr" style="margin-top:10px">RFC del proveedor (opcional)</label><input class="in" id="nr" maxlength="20">` : ""}
+      <label class="f" for="nn" style="margin-top:10px">Notas</label><textarea class="in" id="nn" maxlength="2000"></textarea>
+      <div style="margin-top:12px;font-size:13px"><b id="nTot"></b></div><div class="err-t" id="nErr"></div>
+      <button class="btn" id="nGuardar" style="width:100%;margin-top:12px">Guardar borrador</button>
+      <button class="btn pri" id="nEnviar" style="width:100%;margin-top:8px">${tipo === "REQ" ? "Guardar y enviar la requisición" : tipo === "TRA" ? "Guardar (luego surtir y enviar)" : "Guardar y marcar enviada al proveedor"}</button>
+     </div></div>`;
+  if (innerWidth < 900) $("#ng").style.gridTemplateColumns = "1fr";
+  const fuente = () => tipo === "OC" ? $("#nd").value : $("#no").value;
+  const actualizarLbl = () => { $("#nbLbl").textContent = "Agregar productos de " + nTienda(fuente()) + (tipo === "OC" ? " (catálogo de la tienda)" : " (se muestra su existencia)"); };
+  const cargarProv = async () => { if (tipo !== "OC") return; try { const pv = await api("proveedores?tienda=" + $("#nd").value); $("#npl").innerHTML = pv.map(p => `<option value="${esc(p.nombre)}">`).join(""); } catch (e) {} };
+  const pintar = () => {
+    $("#nl").innerHTML = lineas.length ? `<div class="tw"><table class="t"><thead><tr><th>Producto</th>${tipo !== "OC" ? '<th class="num">Existencia origen</th>' : ""}<th>Cantidad</th>${tipo === "OC" ? "<th>Costo unitario</th>" : ""}<th></th></tr></thead><tbody>${lineas.map((l, i) =>
+      `<tr><td><b>${esc(l.nombre)}</b><div class="sub2">${esc(l.cbarras)}</div></td>${tipo !== "OC" ? `<td class="num">${qty(l.existencia)}</td>` : ""}<td><input class="in qty" data-c="${i}" inputmode="decimal" value="${l.cantidad}"></td>
+      ${tipo === "OC" ? `<td><input class="in qty" data-k="${i}" inputmode="decimal" value="${l.costo || 0}"></td>` : ""}<td><button class="ib" data-d="${i}" aria-label="Quitar">✕</button></td></tr>`).join("")}</tbody></table></div>` : vacio("Agrega productos", "Busca o escanea arriba");
+    $$("#nl [data-c]").forEach(x => x.oninput = () => { lineas[+x.dataset.c].cantidad = x.value; tot(); });
+    $$("#nl [data-k]").forEach(x => x.oninput = () => { lineas[+x.dataset.k].costo = x.value; tot(); });
+    $$("#nl [data-d]").forEach(x => x.onclick = () => { lineas.splice(+x.dataset.d, 1); pintar(); });
+    tot();
+  };
+  const tot = () => { const u = lineas.reduce((a, l) => a + (parseFloat(l.cantidad) || 0), 0), m = lineas.reduce((a, l) => a + (parseFloat(l.cantidad) || 0) * (parseFloat(l.costo) || 0), 0); $("#nTot").textContent = `${lineas.length} productos · ${qty(u)} unidades` + (tipo === "OC" ? ` · ${money(m)}` : ""); };
+  const buscar = async (enter) => {
+    const q = $("#nq").value.trim(); if (!q) { $("#nres").innerHTML = ""; return; }
+    let r; try { r = await api(`buscar?tienda=${fuente()}&q=${encodeURIComponent(q)}`); } catch (e) { $("#nres").innerHTML = vacio("No se pudo buscar", e.message); return; }
+    const add = p => { const ya = lineas.find(l => l.cbarras === p.cbarras); if (ya) ya.cantidad = (parseFloat(ya.cantidad) || 0) + 1; else lineas.push({ cbarras: p.cbarras, nombre: p.nombre_producto, unidad: p.clave_unidad, existencia: p.existencia, cantidad: 1, costo: p.precio_compra }); $("#nq").value = ""; $("#nres").innerHTML = ""; pintar(); $("#nq").focus(); };
+    const ex = r.find(p => p.cbarras.toUpperCase() === q.toUpperCase());
+    if (enter && (ex || r.length === 1)) return add(ex || r[0]);
+    $("#nres").innerHTML = r.length ? r.slice(0, 25).map((p, i) => `<div class="it" data-i="${i}"><div style="flex:1"><b>${esc(p.nombre_producto)}</b><div class="sub2">${esc(p.cbarras)} · existencia ${qty(p.existencia)} · costo ${money(p.precio_compra)}</div></div></div>`).join("") : vacio("Sin resultados");
+    $$("#nres .it").forEach(el => el.onclick = () => add(r[+el.dataset.i]));
+  };
+  let tq; $("#nq").oninput = () => { clearTimeout(tq); tq = setTimeout(buscar, 300); }; $("#nq").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); buscar(true); } }; $("#nb").onclick = () => buscar(true);
+  if ($("#no")) $("#no").onchange = () => { actualizarLbl(); };
+  $("#nd").onchange = () => { actualizarLbl(); cargarProv(); };
+  const guardar = async (enviar) => {
+    $("#nErr").textContent = "";
+    try {
+      const malos = lineas.filter(l => !(parseFloat(l.cantidad) > 0)); if (malos.length) throw new Error("Revisa la cantidad de: " + malos.map(l => l.nombre).join(", "));
+      const body = { tipo, tienda_destino: +$("#nd").value, notas: $("#nn").value, partidas: lineas.map(l => ({ cbarras: l.cbarras, nombre: l.nombre, unidad: l.unidad, cantidad: l.cantidad, costo: l.costo || 0 })) };
+      if ($("#no")) body.tienda_origen = +$("#no").value;
+      if (tipo === "OC") { body.proveedor = $("#np").value; body.proveedor_rfc = $("#nr").value; }
+      $("#nGuardar").disabled = $("#nEnviar").disabled = true;
+      const r = await api("documentos", body);
+      if (enviar && tipo !== "TRA") await api(`documentos/${r.id}/accion`, { accion: "enviar" });
+      toast(`${r.folio} guardado`); location.hash = "#/doc/" + r.id;
+    } catch (e) { $("#nErr").textContent = e.message; $("#nGuardar").disabled = $("#nEnviar").disabled = false; }
+  };
+  $("#nGuardar").onclick = () => guardar(false); $("#nEnviar").onclick = () => guardar(true);
+  actualizarLbl(); cargarProv(); pintar(); $("#nq").focus();
+};
+
+// ------------------------------------------------------------------ detalle de documento
+P.doc = async (id) => {
+  const d = await api("documentos/" + id), x = d.documento, tipo = x.tipo.trim(), P2 = d.partidas;
+  const o = x.tienda_origen, de = x.tienda_destino;
+  const acc = [];
+  const btn = (a, t, cls = "") => acc.push(`<button class="btn ${cls}" data-a="${a}">${t}</button>`);
+  if (tipo === "REQ") {
+    if (x.estado === "borrador" && puede(["dueno","encargado","almacenista"], de)) { btn("enviar", "Enviar requisición", "pri"); btn("cancelar", "Cancelar", "danger"); }
+    if (x.estado === "enviada" && puede(["dueno","encargado"], o)) { btn("aprobar", "✔ Aprobar y generar traspaso", "ok"); btn("rechazar", "✖ Rechazar", "danger"); }
+    if (x.estado === "enviada" && puede(["dueno","encargado","almacenista"], de) && !puede(["dueno","encargado"], o)) btn("cancelar", "Cancelar", "danger");
+  } else if (tipo === "TRA") {
+    if (x.estado === "borrador" && puede(["dueno","encargado","almacenista"], o)) { btn("enviar", "📦 Surtir y enviar", "pri"); btn("cancelar", "Cancelar", "danger"); }
+    if (x.estado === "en_transito" && puede(["dueno","encargado","almacenista"], de)) btn("recibir", "📥 Recibir mercancía", "ok");
+    if (x.estado === "en_transito" && puede(["dueno","encargado"], o)) btn("cancelar", "Cancelar y regresar mercancía", "danger");
+  } else {
+    if (x.estado === "borrador" && puede(["dueno","encargado"], de)) { btn("enviar", "Marcar enviada al proveedor", "pri"); btn("cancelar", "Cancelar", "danger"); }
+    if ((x.estado === "enviada" || x.estado === "parcial") && puede(["dueno","encargado","almacenista"], de)) btn("recibir", "📥 Recibir mercancía", "ok");
+    if (x.estado === "parcial" && puede(["dueno","encargado"], de)) btn("cerrar", "Cerrar orden (no llegará el resto)");
+    if (x.estado === "enviada" && puede(["dueno","encargado"], de)) btn("cancelar", "Cancelar", "danger");
+  }
+  const dif = p => p.recibida != null && p.enviada != null && Math.abs(p.recibida - p.enviada) > 0.0001;
+  $("#page").innerHTML = header(TIPOS[tipo][2], `${TIPOS[tipo][0]} ${x.folio}`, tipo === "OC" ? `${x.proveedor || ""} → ${x.destino}` : `${x.origen} → ${x.destino}`,
+    `<button class="btn no-print" onclick="print()">🖨 Imprimir</button>` + acc.join("")) +
+    `<div class="g g4" style="margin-bottom:16px"><div class="card pad"><span class="sub2">Estado</span><div style="margin-top:4px">${est(x.estado)}</div></div>
+     <div class="card pad"><span class="sub2">Creado</span><div>${fDT(x.creado)}</div><div class="sub2">${esc(x.creado_por_nombre)}</div></div>
+     <div class="card pad"><span class="sub2">${tipo === "REQ" ? "Enviada" : "Enviado"}</span><div>${fDT(x.enviado)}</div><div class="sub2">${esc(x.enviado_por_nombre || "")}</div></div>
+     <div class="card pad"><span class="sub2">Recibido</span><div>${fDT(x.recibido)}</div><div class="sub2">${esc(x.recibido_por_nombre || "")}</div></div></div>
+    ${x.doc_origen_folio ? `<div class="card pad" style="margin-bottom:12px">Generado desde la requisición <a href="#/doc/${x.doc_origen}">${esc(x.doc_origen_folio)}</a></div>` : ""}
+    ${d.derivados.length ? `<div class="card pad" style="margin-bottom:12px">Generó: ${d.derivados.map(v => `<a href="#/doc/${v.id}">${esc(v.folio)}</a> ${est(v.estado)}`).join(" · ")}</div>` : ""}
+    ${x.notas ? `<div class="card pad" style="margin-bottom:12px"><span class="sub2">Notas</span><div style="white-space:pre-wrap">${esc(x.notas)}</div></div>` : ""}
+    ${x.factura ? `<div class="card pad" style="margin-bottom:12px"><span class="sub2">Factura</span><div>${esc(x.factura)}</div></div>` : ""}
+    <div class="card" style="margin-bottom:16px"><div class="tw"><table class="t"><thead><tr><th>Código</th><th>Producto</th><th class="num">${tipo === "REQ" ? "Pedido" : tipo === "OC" ? "Pedido" : "Solicitado"}</th>${tipo === "TRA" ? '<th class="num">Enviado</th>' : ""}${tipo !== "REQ" ? '<th class="num">Recibido</th>' : ""}<th class="num">Costo</th><th>Nota</th></tr></thead><tbody>${P2.map(p =>
+      `<tr><td>${esc(p.cbarras)}</td><td><b>${esc(p.nombre)}</b></td><td class="num">${qty(p.cantidad)}</td>${tipo === "TRA" ? `<td class="num">${qty(p.enviada)}</td>` : ""}${tipo !== "REQ" ? `<td class="num">${dif(p) ? `<span class="bdg b-aviso">${qty(p.recibida)}</span>` : qty(p.recibida)}</td>` : ""}<td class="num">${money(p.costo)}</td><td>${esc(p.nota || "")}</td></tr>`).join("")}
+      </tbody></table></div><div class="pad" style="text-align:right"><b>Total: ${money(x.total)}</b></div></div>
+    ${d.aplicaciones.length ? `<div class="card" style="margin-bottom:16px"><div class="pad" style="border-bottom:1px solid var(--line)"><b>Movimientos en Akasia de cada tienda</b></div><div class="tw"><table class="t" style="min-width:0"><tbody>${d.aplicaciones.map(a =>
+      `<tr><td><b>${a.tipo === "salida" ? "Salida" : "Entrada"}</b> en ${esc(a.tienda)}<div class="sub2">${esc(a.ref)}</div></td><td>${a.estado === "aplicado" ? `<span class="bdg b-ok">Aplicado ${fDT(a.aplicado)}</span>` : a.estado === "pendiente" ? `<span class="bdg b-aviso">En espera (tienda sin conexión)</span>` : a.estado === "anulada" ? `<span class="bdg b-gris">Anulado</span>` : `<span class="bdg b-mal">Error</span>`}
+      ${a.ultimo_error && a.estado !== "aplicado" ? `<div class="err-t">${esc(a.ultimo_error)}</div>` : ""}</td><td>${a.estado === "error" || a.estado === "pendiente" ? `<button class="btn no-print" data-re="${a.id}">Reintentar</button>` : ""}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
+    <div class="card pad"><b>Historial: quién, cuándo y desde dónde</b><div class="tl" style="margin-top:12px">${d.eventos.map(e =>
+      `<div class="ev"><b>${esc(e.accion)}</b><span class="sub2">${fDT(e.fecha)} · ${esc(e.usuario || "")}${e.tienda ? " · " + esc(e.tienda) : ""}${e.ip ? " · IP " + esc(e.ip) : ""}</span>${e.detalle ? `<div>${esc(e.detalle)}</div>` : ""}${e.dispositivo ? `<div class="sub2" title="${esc(e.dispositivo)}">${esc(dispositivo(e.dispositivo))}</div>` : ""}</div>`).join("")}</div></div>`;
+  $$("[data-re]").forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await api(`aplicaciones/${b.dataset.re}/reintentar`, {}); toast(r.estado === "aplicado" ? "Aplicado" : "Sigue pendiente: " + (r.error || "sin conexión"), r.estado !== "aplicado"); route(); } catch (e) { toast(e.message, true); b.disabled = false; } });
+  $$("[data-a]").forEach(b => b.onclick = () => accion(x, P2, tipo, b.dataset.a));
+};
+const dispositivo = ua => /iPhone/.test(ua) ? "iPhone" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "Mac" : ua.slice(0, 40);
+
+function accion(x, partidas, tipo, a) {
+  const enviar = async (body, btn) => {
+    btn.disabled = true; $("#aErr").textContent = "";
+    try {
+      const r = await api(`documentos/${x.id}/accion`, Object.assign({ accion: a }, body));
+      closeModal();
+      const ap = (r.aplicaciones || []);
+      if (ap.some(p => p.estado === "error")) toast("Guardado, pero la tienda reportó un error: " + ap.find(p => p.estado === "error").error, true);
+      else if (ap.some(p => p.estado === "pendiente")) toast("Guardado. La tienda está sin conexión: el movimiento se aplicará solo en cuanto vuelva.", true);
+      else toast("Listo" + (ap.length ? ": movimiento registrado en Akasia" : ""));
+      route();
+    } catch (e) { $("#aErr").textContent = e.message; btn.disabled = false; }
+  };
+  const tablaCant = (campo, base, extra) => `<div class="tw"><table class="t" style="min-width:0"><thead><tr><th>Producto</th><th class="num">${base[0]}</th><th>${campo}</th>${extra ? `<th>${extra}</th>` : ""}</tr></thead><tbody>${partidas.map((p, i) => {
+    const b = base[1](p); return `<tr><td><b>${esc(p.nombre)}</b><div class="sub2">${esc(p.cbarras)}</div></td><td class="num">${qty(b)}</td><td><input class="in qty" data-q="${i}" inputmode="decimal" value="${base[2](p)}"></td>${extra === "Nota" ? `<td><input class="in" data-n="${i}" maxlength="250" placeholder="Opcional"></td>` : extra === "Costo" ? `<td><input class="in qty" data-k="${i}" inputmode="decimal" value="${p.costo}"></td>` : ""}</tr>`; }).join("")}</tbody></table></div>`;
+  const leer = () => partidas.map((p, i) => ({ cbarras: p.cbarras.trim(), cantidad: ($(`[data-q="${i}"]`).value || "0").replace(",", "."), nota: $(`[data-n="${i}"]`) ? $(`[data-n="${i}"]`).value : "", costo: $(`[data-k="${i}"]`) ? $(`[data-k="${i}"]`).value : 0 }));
+  const pie = (txt, cls) => `<div class="err-t" id="aErr" style="padding:0 16px"></div><div class="mf"><button class="btn" data-close>Regresar</button><button class="btn ${cls}" id="aOk">${txt}</button></div>`;
+  if (a === "rechazar" || a === "cancelar" || a === "cerrar") {
+    openModal(`<div class="mh"><h3>${a === "rechazar" ? "Rechazar requisición" : a === "cerrar" ? "Cerrar orden" : "Cancelar " + x.folio}</h3></div><div class="mc">
+      ${a === "cancelar" && x.estado === "en_transito" ? `<p>La mercancía regresará a <b>${esc(nTienda(x.tienda_origen))}</b> (se registra una entrada en su Akasia).</p>` : ""}
+      <label class="f" for="aN">${a === "rechazar" ? "Motivo del rechazo" : "Comentario (opcional)"}</label><textarea class="in" id="aN" maxlength="500"></textarea></div>${pie("Confirmar", "danger")}`);
+    $("#aOk").onclick = () => enviar({ nota: $("#aN").value }, $("#aOk"));
+  } else if (a === "aprobar") {
+    openModal(`<div class="mh"><h3>Aprobar ${x.folio}</h3></div><div class="mc"><p class="sub2" style="margin-top:0">Puedes ajustar lo que surtirás. Se crea un traspaso en borrador para que el almacén lo prepare y lo envíe.</p>
+      ${tablaCant("Aprobado", ["Pedido", p => p.cantidad, p => p.cantidad])}<label class="f" for="aN" style="margin-top:10px">Comentario (opcional)</label><input class="in" id="aN" maxlength="500"></div>${pie("Aprobar", "ok")}`, true);
+    $("#aOk").onclick = () => enviar({ partidas: leer(), nota: $("#aN").value }, $("#aOk"));
+  } else if (a === "enviar" && tipo === "TRA") {
+    openModal(`<div class="mh"><h3>Surtir y enviar ${x.folio}</h3></div><div class="mc"><p class="sub2" style="margin-top:0">Confirma lo que realmente sale. Se descontará de la existencia de <b>${esc(nTienda(x.tienda_origen))}</b> en Akasia.</p>
+      ${tablaCant("Enviado", ["Solicitado", p => p.cantidad, p => p.cantidad])}<label class="f" for="aN" style="margin-top:10px">Comentario (chofer, guía, etc.)</label><input class="in" id="aN" maxlength="500"></div>${pie("Enviar mercancía", "pri")}`, true);
+    $("#aOk").onclick = () => enviar({ partidas: leer(), nota: $("#aN").value }, $("#aOk"));
+  } else if (a === "recibir" && tipo === "TRA") {
+    openModal(`<div class="mh"><h3>Recibir ${x.folio}</h3></div><div class="mc"><p class="sub2" style="margin-top:0">Cuenta lo que llegó. Si algo no coincide, captura la cantidad real y una nota. Se sumará a la existencia de <b>${esc(nTienda(x.tienda_destino))}</b>. Si un producto no existe ahí, se crea automáticamente.</p>
+      ${tablaCant("Recibido", ["Enviado", p => p.enviada, p => p.enviada], "Nota")}<label class="f" for="aN" style="margin-top:10px">Comentario de la recepción</label><input class="in" id="aN" maxlength="500"></div>${pie("Confirmar recepción", "ok")}`, true);
+    $("#aOk").onclick = () => enviar({ partidas: leer(), nota: $("#aN").value }, $("#aOk"));
+  } else if (a === "recibir" && tipo === "OC") {
+    openModal(`<div class="mh"><h3>Recibir compra ${x.folio}</h3></div><div class="mc"><div class="g g2"><div><label class="f" for="aF">Número de factura o remisión</label><input class="in" id="aF" maxlength="45"></div>
+      <div><label class="chk" style="margin-top:24px"><input type="checkbox" id="aC" checked> Actualizar el costo de los productos</label></div></div>
+      <p class="sub2">Captura lo que llegó en esta entrega (puedes recibir por partes).</p>${tablaCant("Llegó", ["Pendiente", p => Math.max(0, p.cantidad - (p.recibida || 0)), p => Math.max(0, p.cantidad - (p.recibida || 0))], "Costo")}
+      <label class="f" for="aN" style="margin-top:10px">Comentario</label><input class="in" id="aN" maxlength="500"></div>${pie("Registrar entrada", "ok")}`, true);
+    $("#aOk").onclick = () => enviar({ partidas: leer(), factura: $("#aF").value, actualizar_costo: $("#aC").checked, nota: $("#aN").value }, $("#aOk"));
+  } else {
+    openModal(`<div class="mh"><h3>Confirmar</h3></div><div class="mc">¿${a === "enviar" ? "Enviar" : a} ${esc(x.folio)}?</div>${pie("Confirmar", "pri")}`);
+    $("#aOk").onclick = () => enviar({}, $("#aOk"));
+  }
+}
+
+// ------------------------------------------------------------------ recepciones (historial de entradas por traspaso y compra)
+P.recepciones = async () => {
+  const docs = (await api("documentos")).filter(d => d.recibido);
+  $("#page").innerHTML = header("📥", "Recepciones", "Quién recibió, cuándo y a qué hora: traspasos y compras") +
+    `<div class="card">${docs.length ? `<div class="tw"><table class="t"><thead><tr><th>Recibido</th><th>Recibió</th><th>Documento</th><th>De</th><th>En</th><th>Estado</th><th class="num">Total</th></tr></thead><tbody>${docs.sort((a, b) => b.recibido.localeCompare(a.recibido)).map(d =>
+      `<tr class="clk" data-id="${d.id}"><td>${fDT(d.recibido)}</td><td><b>${esc(d.recibido_por)}</b></td><td>${esc(d.folio)}</td><td>${esc(d.tipo.trim() === "OC" ? d.proveedor : d.origen)}</td><td>${esc(d.destino)}</td><td>${est(d.estado)}</td><td class="num">${money(d.total)}</td></tr>`).join("")}</tbody></table></div>` : vacio("Aún no hay recepciones")}</div>`;
+  $$("[data-id]").forEach(r => r.onclick = () => location.hash = "#/doc/" + r.dataset.id);
+};
+
+// ------------------------------------------------------------------ tiendas
+P.tiendas = async () => {
+  await cargarTiendas();
+  $("#page").innerHTML = header("🔌", "Conexión de tiendas", "Cada tienda tiene Maxsel POS Nube instalado; aquí se conectan a la central",
+    YO.super ? `<button class="btn pri" id="tN">＋ Agregar tienda</button>` : "") +
+    `<div class="card"><div class="tw"><table class="t"><thead><tr><th>Tienda</th>${YO.super ? "<th>Negocio</th>" : ""}<th>Estado</th><th>Empresa en Akasia</th><th>Versión Akasia</th><th>Último contacto</th><th></th></tr></thead><tbody>${TIENDAS.map(t =>
+      `<tr><td><b>${esc(t.nombre)}</b>${t.url ? `<div class="sub2">${esc(t.url)}</div>` : ""}</td>${YO.super ? `<td>${t.negocio ? esc(t.negocio) : '<span class="bdg b-aviso">Sin negocio</span>'}</td>` : ""}<td>${t.activa == 0 ? '<span class="bdg b-gris">Inactiva</span>' : t.en_linea ? '<span class="bdg b-ok">En línea</span>' : `<span class="bdg b-mal">Sin conexión</span><div class="err-t">${esc(t.ultimo_error || "")}</div>`}</td>
+      <td>${esc(t.empresa || "")}</td><td>${esc(t.version_akasia || "")}</td><td>${fDT(t.ultimo_contacto)}</td><td style="white-space:nowrap"><a class="btn" href="/t/${t.id}/">Abrir</a> ${YO.rol === "dueno" ? `<button class="btn" data-p="${t.id}">Probar</button> <button class="btn" data-e="${t.id}">Editar</button>` : ""}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card pad sub2" style="margin-top:12px">Para conectar una tienda: instala Maxsel POS Nube en su caja servidor, publícala con "Publicar en internet (Tailscale)" y copia su <b>dirección https</b> y su <b>clave de agente</b> (en esa tienda: Configuración).</div>`;
+  const form = t => {
+    t = t || { nombre: "", url: "https://", activa: 1 };
+    openModal(`<div class="mh"><h3>${t.id ? "Editar" : "Agregar"} tienda</h3></div><div class="mc"><label class="f" for="tn">Nombre</label><input class="in" id="tn" value="${esc(t.nombre)}" maxlength="100">
+      <label class="f" for="tu" style="margin-top:10px">Dirección de la tienda</label><input class="in" id="tu" value="${esc(t.url || "")}" placeholder="https://caja-negocio.tail6f4713.ts.net">
+      <label class="f" for="tk" style="margin-top:10px">Clave de agente ${t.id ? "(déjala vacía para no cambiarla)" : ""}</label><input class="in" id="tk" autocomplete="off">
+      ${YO.super ? `<label class="f" for="tng" style="margin-top:10px">Negocio (las tiendas del mismo negocio se mandan mercancía entre sí)</label><select class="in" id="tng"><option value="0">— Sin negocio —</option>${NEGOCIOS.map(n => `<option value="${n.id}" ${n.id == (t.id ? t.negocio_id : NEG) ? "selected" : ""}>${esc(n.nombre)}</option>`).join("")}</select>` : ""}
+      ${t.id ? `<label class="chk" style="margin-top:10px"><input type="checkbox" id="ta" ${t.activa == 1 ? "checked" : ""}> Activa</label>` : ""}</div>
+      <div class="err-t" id="aErr" style="padding:0 16px"></div><div class="mf"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="tG">Guardar y probar</button></div>`);
+    $("#tG").onclick = async () => { $("#tG").disabled = true; try { const r = await api("tiendas", { id: t.id || 0, nombre: $("#tn").value, url: $("#tu").value, clave: $("#tk").value, activa: $("#ta") ? $("#ta").checked : true, negocio_id: $("#tng") ? +$("#tng").value : undefined });
+      closeModal(); toast(r.ok ? "Tienda conectada: " + r.info.sucursal : "Guardada, pero no conecta: " + r.error, !r.ok); await cargarTiendas(); menu(); route(); } catch (e) { $("#aErr").textContent = e.message; $("#tG").disabled = false; } };
+  };
+  if ($("#tN")) $("#tN").onclick = () => form();
+  $$("[data-e]").forEach(b => b.onclick = () => form(TIENDAS.find(t => t.id == b.dataset.e)));
+  $$("[data-p]").forEach(b => b.onclick = async () => { b.disabled = true; const r = await api(`tiendas/${b.dataset.p}/probar`, {}); toast(r.ok ? "Conexión correcta: " + r.info.sucursal + " (Akasia " + r.info.version_akasia + ")" : r.error, !r.ok); route(); });
+};
+
+// ------------------------------------------------------------------ usuarios
+P.usuarios = async () => {
+  let us = await api("usuarios");
+  if (YO.super && NEG) us = us.filter(u => u.negocio_id == NEG || u.rol === "maxsel");
+  const todasT = YO.super ? await api("tiendas") : TIENDAS;
+  const nT = id => (todasT.find(t => t.id == id) || {}).nombre || "—";
+  const ROL = Object.assign(YO.super ? { maxsel: "Administrador Maxsel (todos los negocios)" } : {}, { dueno: "Dueño (todo su negocio)", encargado: "Encargado (aprueba, compra, recibe)", almacenista: "Almacenista (traspasos y recepciones)", consulta: "Solo consulta" });
+  $("#page").innerHTML = header("👥", "Usuarios", YO.super ? "Usuarios de todos los negocios; cada uno entra solo a las tiendas de su negocio" : "Cada persona entra con su propio usuario; todo lo que hace queda registrado", `<button class="btn pri" id="uN">＋ Agregar usuario</button>`) +
+    `<div class="card"><div class="tw"><table class="t"><thead><tr><th>Usuario</th><th>Nombre</th>${YO.super ? "<th>Negocio</th>" : ""}<th>Rol</th><th>Tiendas</th><th>Estado</th><th>Último acceso</th><th></th></tr></thead><tbody>${us.map(u =>
+      `<tr><td><b>${esc(u.usuario)}</b></td><td>${esc(u.nombre)}</td>${YO.super ? `<td>${u.rol === "maxsel" ? '<span class="bdg b-azul">Maxsel</span>' : esc(u.negocio || "—")}</td>` : ""}<td>${esc(ROL[u.rol] || u.rol)}</td><td>${u.tiendas === "*" ? "Todas" : u.tiendas.split(",").map(nT).map(esc).join(", ")}</td>
+      <td>${u.activo == 1 ? '<span class="bdg b-ok">Activo</span>' : '<span class="bdg b-gris">Inactivo</span>'}${u.cambiar_clave == 1 ? ' <span class="bdg b-aviso">Debe cambiar contraseña</span>' : ""}</td><td>${fDT(u.ultimo_acceso)}</td><td><button class="btn" data-u="${u.id}">Editar</button></td></tr>`).join("")}</tbody></table></div></div>`;
+  const form = u => {
+    u = u || { usuario: "", nombre: "", rol: "almacenista", tiendas: "*", activo: 1, negocio_id: YO.super ? (NEG || (NEGOCIOS[0] || {}).id || 0) : null };
+    const sel = u.tiendas === "*" ? [] : u.tiendas.split(",");
+    const tiendasDe = ng => YO.super ? todasT.filter(t => t.negocio_id == ng) : TIENDAS;
+    openModal(`<div class="mh"><h3>${u.id ? "Editar" : "Agregar"} usuario</h3></div><div class="mc"><div class="g g2">
+      <div><label class="f" for="uu">Usuario</label><input class="in" id="uu" value="${esc(u.usuario)}" ${u.id ? "disabled" : ""} autocapitalize="none" maxlength="40"></div>
+      <div><label class="f" for="un">Nombre completo</label><input class="in" id="un" value="${esc(u.nombre)}" maxlength="100"></div></div>
+      ${YO.super ? `<label class="f" for="ung" style="margin-top:10px">Negocio</label><select class="in" id="ung">${NEGOCIOS.map(n => `<option value="${n.id}" ${n.id == u.negocio_id ? "selected" : ""}>${esc(n.nombre)}</option>`).join("")}</select>` : ""}
+      <label class="f" for="ur" style="margin-top:10px">Rol</label><select class="in" id="ur">${Object.entries(ROL).map(([k, v]) => `<option value="${k}" ${k === u.rol ? "selected" : ""}>${v}</option>`).join("")}</select>
+      <div id="uTs"><label class="f" style="margin-top:10px">Tiendas</label><label class="chk"><input type="checkbox" id="uTodas" ${u.tiendas === "*" ? "checked" : ""}> Todas las tiendas del negocio</label>
+      <div id="uLista" style="margin:6px 0 0 24px"></div></div>
+      <label class="f" for="uc" style="margin-top:10px">${u.id ? "Nueva contraseña (vacío = no cambiar)" : "Contraseña inicial (mínimo 8)"}</label><input class="in" id="uc" type="text" autocomplete="off">
+      ${u.id ? `<label class="chk" style="margin-top:10px"><input type="checkbox" id="ua" ${u.activo == 1 ? "checked" : ""}> Activo</label>` : ""}
+      <p class="sub2">Al entrar por primera vez (o tras cambiarle la contraseña) se le pedirá elegir una propia.</p></div>
+      <div class="err-t" id="aErr" style="padding:0 16px"></div><div class="mf"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="uG">Guardar</button></div>`);
+    const pintaT = () => { const ng = $("#ung") ? $("#ung").value : null, ls = tiendasDe(ng);
+      $("#uLista").innerHTML = ls.length ? ls.map(t => `<label class="chk"><input type="checkbox" class="uT" value="${t.id}" ${sel.includes(String(t.id)) ? "checked" : ""}> ${esc(t.nombre)}</label>`).join("") : `<span class="sub2">Este negocio aún no tiene tiendas</span>`; };
+    const tog = () => { $("#uLista").classList.toggle("hidden", $("#uTodas").checked); const mx = $("#ur").value === "maxsel"; $("#uTs").classList.toggle("hidden", mx); if ($("#ung")) $("#ung").disabled = mx; };
+    $("#uTodas").onchange = tog; $("#ur").onchange = tog; if ($("#ung")) $("#ung").onchange = () => { sel.length = 0; pintaT(); }; pintaT(); tog();
+    $("#uG").onclick = async () => { $("#uG").disabled = true; try {
+      const ts = $("#ur").value === "maxsel" || $("#uTodas").checked ? "*" : $$(".uT").filter(c => c.checked).map(c => c.value).join(",");
+      if (!ts) throw new Error("Elige al menos una tienda");
+      await api("usuarios", { id: u.id || 0, usuario: $("#uu").value, nombre: $("#un").value, rol: $("#ur").value, tiendas: ts, clave: $("#uc").value, activo: $("#ua") ? $("#ua").checked : true, negocio_id: $("#ung") ? +$("#ung").value : undefined });
+      closeModal(); toast("Usuario guardado"); route(); } catch (e) { $("#aErr").textContent = e.message; $("#uG").disabled = false; } };
+  };
+  $("#uN").onclick = () => form();
+  $$("[data-u]").forEach(b => b.onclick = () => form(us.find(u => u.id == b.dataset.u)));
+};
+
+// ------------------------------------------------------------------ negocios y licencias (solo administrador Maxsel)
+P.negocios = async () => {
+  if (!YO.super) { $("#page").innerHTML = `<div class="card">${vacio("Solo para el administrador Maxsel")}</div>`; return; }
+  const d = await api("negocios"); NEGOCIOS = d.negocios; pintarSelNeg();
+  const estado = n => n.estado === "suspendida" ? '<span class="bdg b-mal">Suspendida</span>' : n.estado === "vencida" ? '<span class="bdg b-mal">Vencida</span>'
+    : n.dias != null && n.dias <= 7 ? `<span class="bdg b-aviso">Vence ${n.dias === 0 ? "hoy" : "en " + n.dias + " días"}</span>` : '<span class="bdg b-ok">Activa</span>';
+  const cuenta = (k, e) => d.negocios.filter(n => e ? e(n) : n.estado === k).length;
+  $("#page").innerHTML = header("🏢", "Negocios y licencias", "Agrupa tiendas en negocios multisucursal, controla hasta cuándo tiene nube cada uno y quién entra",
+    `<button class="btn pri" id="nN">＋ Nuevo negocio</button>`) +
+    `<div class="kpis"><div class="card kpi"><span>Negocios</span><b>${d.negocios.length}</b></div><div class="card kpi"><span>Activos</span><b>${cuenta("activa")}</b></div>
+     <div class="card kpi"><span>Vencen en 7 días</span><b>${cuenta(null, n => n.estado === "activa" && n.dias != null && n.dias <= 7)}</b></div><div class="card kpi"><span>Vencidos / suspendidos</span><b>${cuenta(null, n => n.estado !== "activa")}</b></div></div>
+    ${d.sin_negocio.length ? `<div class="card pad" style="margin-bottom:12px">⚠️ Tiendas conectadas sin negocio (no se pueden mandar mercancía con nadie): <b>${d.sin_negocio.map(t => esc(t.nombre)).join(", ")}</b>. Asígnalas con el botón <b>Tiendas</b> de un negocio.</div>` : ""}
+    ${d.negocios.length ? `<div class="neg">${d.negocios.map(n => `<div class="card pad">
+      <div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1;min-width:0"><b style="font-size:15px">${esc(n.nombre)}</b><div class="sub2">${esc([n.contacto, n.telefono, n.correo].filter(Boolean).join(" · ") || "Sin datos de contacto")}</div></div>${estado(n)}</div>
+      <div style="margin-top:10px"><span class="sub2">Nube vigente hasta</span> <b>${n.vence ? fD(n.vence) : "sin fecha límite"}</b></div>
+      <div class="chips">${n.tiendas.length ? n.tiendas.map(t => `<span class="bdg b-gris">${t.en_linea ? "🟢" : "🔴"} ${esc(t.nombre)}</span>`).join("") : '<span class="sub2">Sin tiendas</span>'}</div>
+      <div class="sub2">${n.usuarios} usuario${n.usuarios == 1 ? "" : "s"} · último acceso ${fDT(n.ultimo_acceso)}</div>
+      ${n.notas ? `<div class="sub2" style="margin-top:6px">📝 ${esc(n.notas)}</div>` : ""}
+      <div class="acts2"><button class="btn" data-ed="${n.id}">Editar</button><button class="btn" data-re="${n.id}" data-m="1">＋1 mes</button><button class="btn" data-re="${n.id}" data-m="12">＋1 año</button>
+        <button class="btn" data-ti="${n.id}">Tiendas</button><button class="btn" data-us="${n.id}">Usuarios</button>
+        <button class="btn ${n.activo == 1 ? "danger" : "ok"}" data-su="${n.id}">${n.activo == 1 ? "Suspender" : "Reactivar"}</button></div></div>`).join("")}</div>`
+      : `<div class="card">${vacio("Aún no hay negocios", "Crea uno y asígnale sus tiendas")}</div>`}
+    <div class="card pad sub2" style="margin-top:12px">Si un negocio vence o lo suspendes, sus usuarios ya no pueden entrar a la nube central y el panel web de cada una de sus tiendas deja de abrir con PIN. Akasia sigue vendiendo normal en las cajas: no se toca ni se borra nada, y al renovar todo vuelve a funcionar. Cada tienda revisa también la fecha por sí sola, y si pasa ${15} días sin poder comunicarse con esta central, su panel web se bloquea hasta que vuelva la conexión.</div>`;
+  const porId = id => d.negocios.find(n => n.id == id);
+  const form = n => {
+    n = n || { nombre: "", contacto: "", telefono: "", correo: "", vence: "", activo: 1, notas: "" };
+    const en = m => { const x = new Date(); x.setMonth(x.getMonth() + m); return x.getFullYear() + "-" + String(x.getMonth()+1).padStart(2,"0") + "-" + String(x.getDate()).padStart(2,"0"); };
+    openModal(`<div class="mh"><h3>${n.id ? "Editar negocio" : "Nuevo negocio"}</h3></div><div class="mc">
+      <label class="f" for="ngN">Nombre del negocio</label><input class="in" id="ngN" value="${esc(n.nombre)}" maxlength="120" placeholder="Ej. Abarrotes Jovimia">
+      <div class="g g3" style="margin-top:10px"><div><label class="f" for="ngC">Contacto</label><input class="in" id="ngC" value="${esc(n.contacto || "")}" maxlength="120"></div>
+        <div><label class="f" for="ngT">Teléfono</label><input class="in" id="ngT" value="${esc(n.telefono || "")}" maxlength="40" inputmode="tel"></div>
+        <div><label class="f" for="ngE">Correo</label><input class="in" id="ngE" value="${esc(n.correo || "")}" maxlength="120" inputmode="email"></div></div>
+      <label class="f" for="ngV" style="margin-top:10px">Nube vigente hasta (último día con acceso)</label>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><input type="date" class="in" id="ngV" value="${esc(n.vence || "")}" style="flex:1;min-width:160px">
+        <button class="btn" type="button" data-v="1">1 mes</button><button class="btn" type="button" data-v="3">3 meses</button><button class="btn" type="button" data-v="12">1 año</button><button class="btn" type="button" data-v="0">Sin límite</button></div>
+      <label class="chk" style="margin-top:10px"><input type="checkbox" id="ngA" ${n.activo == 1 ? "checked" : ""}> Acceso a la nube activo</label>
+      <label class="f" for="ngX" style="margin-top:10px">Notas (pagos, plan, etc.)</label><textarea class="in" id="ngX" maxlength="2000">${esc(n.notas || "")}</textarea></div>
+      <div class="err-t" id="aErr" style="padding:0 16px"></div><div class="mf"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="ngG">Guardar</button></div>`);
+    $$("[data-v]").forEach(b => b.onclick = () => $("#ngV").value = +b.dataset.v ? en(+b.dataset.v) : "");
+    $("#ngG").onclick = async () => { $("#ngG").disabled = true; try {
+      const r = await api("negocios", { id: n.id || 0, nombre: $("#ngN").value, contacto: $("#ngC").value, telefono: $("#ngT").value, correo: $("#ngE").value, vence: $("#ngV").value, activo: $("#ngA").checked, notas: $("#ngX").value });
+      closeModal(); toast("Negocio guardado"); if (!n.id) { NEG = r.id; store.set("negocio_sel", NEG); } route(); } catch (e) { $("#aErr").textContent = e.message; $("#ngG").disabled = false; } };
+  };
+  $("#nN").onclick = () => form();
+  $$("[data-ed]").forEach(b => b.onclick = () => form(porId(b.dataset.ed)));
+  $$("[data-re]").forEach(b => b.onclick = async () => { b.disabled = true; try { const r = await api(`negocios/${b.dataset.re}/renovar`, { meses: +b.dataset.m }); toast(`${porId(b.dataset.re).nombre}: vigente hasta ${fD(r.vence)}`); route(); } catch (e) { toast(e.message, true); b.disabled = false; } });
+  $$("[data-su]").forEach(b => b.onclick = async () => { const n = porId(b.dataset.su), activar = n.activo != 1;
+    if (!activar && !confirm(`¿Suspender la nube de ${n.nombre}? Sus usuarios dejarán de entrar y el panel web de sus tiendas se bloqueará. Akasia sigue funcionando.`)) return;
+    b.disabled = true; try { await api("negocios", Object.assign({}, n, { activo: activar })); toast(activar ? "Nube reactivada" : "Nube suspendida"); route(); } catch (e) { toast(e.message, true); b.disabled = false; } });
+  $$("[data-us]").forEach(b => b.onclick = async () => { NEG = +b.dataset.us; store.set("negocio_sel", NEG); await cargarTiendas(); pintarSelNeg(); menu(); location.hash = "#/usuarios"; });
+  $$("[data-ti]").forEach(b => b.onclick = async () => {
+    const n = porId(b.dataset.ti), todas = await api("tiendas");
+    openModal(`<div class="mh"><h3>Tiendas de ${esc(n.nombre)}</h3></div><div class="mc"><p class="sub2" style="margin-top:0">Marca las tiendas que forman este negocio. Entre ellas podrán hacer requisiciones y traspasos. Una tienda solo puede estar en un negocio.</p>
+      ${todas.length ? todas.map(t => `<label class="chk" style="padding:6px 0"><input type="checkbox" class="ngT" value="${t.id}" ${t.negocio_id == n.id ? "checked" : ""}> <b>${esc(t.nombre)}</b> <span class="sub2">${t.negocio_id == n.id ? "" : t.negocio ? "· ahora en " + esc(t.negocio) : "· sin negocio"}</span></label>`).join("") : vacio("No hay tiendas conectadas", "Agrégalas en Conexión de tiendas")}</div>
+      <div class="err-t" id="aErr" style="padding:0 16px"></div><div class="mf"><button class="btn" data-close>Cancelar</button><button class="btn pri" id="ngTG">Guardar</button></div>`);
+    $("#ngTG").onclick = async () => { $("#ngTG").disabled = true; try { await api(`negocios/${n.id}/tiendas`, { tiendas: $$(".ngT").filter(c => c.checked).map(c => +c.value) });
+      closeModal(); toast("Tiendas actualizadas"); await cargarTiendas(); menu(); route(); } catch (e) { $("#aErr").textContent = e.message; $("#ngTG").disabled = false; } };
+  });
+};
+
+// ------------------------------------------------------------------ auditoría
+P.auditoria = async () => {
+  const d1 = new Date(); d1.setDate(d1.getDate() - 7);
+  const ymd = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+  $("#page").innerHTML = header("🕵️", "Auditoría", "Todo lo que hace cada usuario: accesos, documentos, recepciones y cambios en tiendas") +
+    `<div class="card"><div class="filters"><div><label class="f" for="a1">Desde</label><input type="date" class="in" id="a1" value="${ymd(d1)}"></div><div><label class="f" for="a2">Hasta</label><input type="date" class="in" id="a2" value="${hoy()}"></div>
+     <div style="flex:2"><label class="f" for="aq">Buscar</label><input class="in" id="aq" placeholder="Usuario, folio, acción…"></div><div style="flex:0"><button class="btn pri" id="ab">Buscar</button></div></div><div id="al"></div></div>`;
+  const cargar = async () => { $("#al").innerHTML = loading(); const r = await api(`auditoria?desde=${$("#a1").value}&hasta=${$("#a2").value}&q=${encodeURIComponent($("#aq").value)}`);
+    $("#al").innerHTML = r.length ? `<div class="tw"><table class="t"><thead><tr><th>Fecha y hora</th><th>Usuario</th><th>Acción</th><th>Documento</th>${YO.super ? "<th>Negocio</th>" : ""}<th>Tienda</th><th>Detalle</th><th>Desde</th></tr></thead><tbody>${r.filter(e => !YO.super || !NEG || e.negocio_id == NEG).map(e =>
+      `<tr><td style="white-space:nowrap">${fDT(e.fecha)}</td><td>${esc(e.usuario || "")}</td><td><b>${esc(e.accion)}</b></td><td>${esc(e.folio || "")}</td>${YO.super ? `<td>${esc(e.negocio || "")}</td>` : ""}<td>${esc(e.tienda || "")}</td><td style="max-width:380px">${esc(e.detalle || "")}</td><td class="sub2">${esc(e.ip || "")}<br>${esc(e.dispositivo ? dispositivo(e.dispositivo) : "")}</td></tr>`).join("")}</tbody></table></div>` : vacio("Sin registros"); };
+  $("#ab").onclick = cargar; $("#aq").onkeydown = e => { if (e.key === "Enter") cargar(); }; cargar();
+};
+
+if (TOK) iniciar().catch(() => mostrarLogin(false)); else mostrarLogin(false);
+</script>
+</body>
+</html>
