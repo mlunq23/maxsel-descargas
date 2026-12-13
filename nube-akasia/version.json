@@ -1,21 +1,21 @@
 {
- "version": "2.7.0",
- "fecha": "2026-12-12",
- "notas": "Espejo en su propio proyecto de Firebase (maxsel-nube-akasia), cambio de clave, actualizaciones automaticas, arranque mas confiable y TLS 1.2",
+ "version": "2.8.1",
+ "fecha": "2026-12-13",
+ "notas": "Acceso con usuario y contraseña en maxsel-nube-akasia.web.app, espejo con la misma pantalla de la nube y direccion de Tailscale mas confiable",
  "archivos": [
   {
    "ruta": "MaxselNube.exe",
-   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.7.0/MaxselNube.exe",
-   "sha256": "7a78fa6e171d3e4000c7da4a8d40502326d397e1278ac4a1b0df4ffbcc47db43"
+   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.8.1/MaxselNube.exe",
+   "sha256": "c8ac68f7bfcd2cc6bc908640df27063e1252c02496c70dbf04ab199c4453d882"
   },
   {
    "ruta": "wwwroot/index.html",
-   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.7.0/index.html",
-   "sha256": "bc8c1a8fefdbd9f898c8e723c4b7ffdcc6dcc9168dda80d2a1cc98224a45edb0"
+   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.8.1/index.html",
+   "sha256": "bce615c8cead14fbaac1f1a5ad81d89e0c604938e64b56d69c422fad937bb223"
   },
   {
    "ruta": "wwwroot/central.html",
-   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.7.0/central.html",
+   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.8.1/central.html",
    "sha256": "71ef910774c1b27956e355e96fa8ce6c25c98c0127b302f59bfcad73f41f3c7b"
   }
  ]
