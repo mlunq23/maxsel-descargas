@@ -1,21 +1,21 @@
 {
- "version": "2.8.1",
+ "version": "2.8.2",
  "fecha": "2026-12-13",
- "notas": "Acceso con usuario y contraseña en maxsel-nube-akasia.web.app, espejo con la misma pantalla de la nube y direccion de Tailscale mas confiable",
+ "notas": "Opciones de instalador ocultas al cliente (se muestran con la clave de instalador), cuenta unica multisucursal y resumen general",
  "archivos": [
   {
    "ruta": "MaxselNube.exe",
-   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.8.1/MaxselNube.exe",
-   "sha256": "c8ac68f7bfcd2cc6bc908640df27063e1252c02496c70dbf04ab199c4453d882"
+   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.8.2/MaxselNube.exe",
+   "sha256": "368c728020d17c071e3b3f35e3c1fa112467c338c34d7a778d53d77404124c7f"
   },
   {
    "ruta": "wwwroot/index.html",
-   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.8.1/index.html",
-   "sha256": "bce615c8cead14fbaac1f1a5ad81d89e0c604938e64b56d69c422fad937bb223"
+   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.8.2/index.html",
+   "sha256": "406ca963f72c87ba0aa3375058f5d274931072888e5db7bd426af2dced574585"
   },
   {
    "ruta": "wwwroot/central.html",
-   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.8.1/central.html",
+   "url": "https://raw.githubusercontent.com/mlunq23/maxsel-descargas/main/nube-akasia/2.8.2/central.html",
    "sha256": "71ef910774c1b27956e355e96fa8ce6c25c98c0127b302f59bfcad73f41f3c7b"
   }
  ]
